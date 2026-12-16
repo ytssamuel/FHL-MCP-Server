@@ -181,7 +181,7 @@ class FHLBibleServer:
                 # Search Tools
                 Tool(
                     name="search_bible",
-                    description="在聖經中搜尋關鍵字或原文編號。支援關鍵字搜尋、希臘文編號搜尋、希伯來文編號搜尋。",
+                    description="在聖經中搜尋關鍵字或原文編號。支援關鍵字搜尋、希臘文編號搜尋、希伯來文編號搜尋。回傳的 total_count 是符合的總節數，不受 limit 影響；returned_count 是這次回傳幾筆；has_more 為 true 時可用 offset 取下一頁。",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -207,7 +207,7 @@ class FHLBibleServer:
                 ),
                 Tool(
                     name="search_bible_advanced",
-                    description="進階聖經搜尋，支援自訂書卷範圍。",
+                    description="進階聖經搜尋，支援自訂書卷範圍。total_count 是符合的總節數，不受 limit 影響；has_more 為 true 時可用 offset 取下一頁。",
                     inputSchema={
                         "type": "object",
                         "properties": {

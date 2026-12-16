@@ -10,6 +10,33 @@ from ..utils.booknames import BookNameConverter
 from ..utils.errors import InvalidParameterError
 
 
+async def _count_matches(api: FHLAPIEndpoints, **search_kwargs: Any) -> int:
+    """
+    取得符合條件的真實總筆數。
+
+    FHL se.php 的 record_count 是「這次回傳了幾筆」，會被 limit 與 offset 截斷；
+    只有 count_only 且不帶 limit、offset=0 時，它才是真實總數。
+    """
+    response = await api.search_bible(
+        **search_kwargs, limit=None, offset=0, count_only=True
+    )
+    return int(response["record_count"])
+
+
+async def _total_for_page(
+    api: FHLAPIEndpoints, returned: int, limit: int, offset: int, **search_kwargs: Any
+) -> int:
+    """
+    算出分頁搜尋的真實總數。
+
+    第一頁沒有填滿 limit 時，回傳的筆數就是全部，不必再查一次；
+    否則（頁面填滿或 offset > 0）另外用 count_only 查真實總數。
+    """
+    if offset == 0 and limit and returned < limit:
+        return returned
+    return await _count_matches(api, **search_kwargs)
+
+
 async def search_bible(
     query: str,
     search_type: str = "keyword",
@@ -74,30 +101,29 @@ async def search_bible(
             reason="無效的搜尋範圍，應為 'all', 'ot', 或 'nt'"
         )
 
-    # 呼叫 API
-    async with FHLAPIEndpoints() as api:
-        response = await api.search_bible(
-            query=query,
-            search_type=search_type,
-            scope=scope,
-            version=version,
-            limit=limit,
-            offset=offset,
-            count_only=count_only,
-        )
+    search_kwargs = dict(
+        query=query, search_type=search_type, scope=scope, version=version
+    )
 
-    # 如果只要筆數
-    if count_only:
-        return {
-            "total_count": response["record_count"],
-            "query": query,
-            "search_type": search_type,
-            "scope": scope,
-        }
+    async with FHLAPIEndpoints() as api:
+        # 如果只要筆數：不帶 limit/offset，否則總數會被截斷
+        if count_only:
+            return {
+                "total_count": await _count_matches(api, **search_kwargs),
+                "query": query,
+                "search_type": search_type,
+                "scope": scope,
+            }
+
+        response = await api.search_bible(
+            **search_kwargs, limit=limit, offset=offset, count_only=False
+        )
+        records = response.get("record") or []
+        total = await _total_for_page(api, len(records), limit, offset, **search_kwargs)
 
     # 格式化搜尋結果
     results = []
-    for record in response["record"]:
+    for record in records:
         results.append(
             {
                 "book": record["chineses"],
@@ -109,7 +135,9 @@ async def search_bible(
         )
 
     return {
-        "total_count": response["record_count"],
+        "total_count": total,
+        "returned_count": len(results),
+        "has_more": offset + len(results) < total,
         "query": query,
         "search_type": search_type,
         "scope": scope,
@@ -196,22 +224,25 @@ async def search_bible_advanced(
             reason="無效的搜尋類型"
         )
 
-    # 呼叫 API
+    search_kwargs = dict(
+        query=query,
+        search_type=search_type,
+        scope="range",
+        version=version,
+        range_start=start_id,
+        range_end=end_id,
+    )
+
     async with FHLAPIEndpoints() as api:
         response = await api.search_bible(
-            query=query,
-            search_type=search_type,
-            scope="range",
-            version=version,
-            limit=limit,
-            offset=offset,
-            range_start=start_id,
-            range_end=end_id,
+            **search_kwargs, limit=limit, offset=offset, count_only=False
         )
+        records = response.get("record") or []
+        total = await _total_for_page(api, len(records), limit, offset, **search_kwargs)
 
     # 格式化結果
     results = []
-    for record in response["record"]:
+    for record in records:
         results.append(
             {
                 "book": record["chineses"],
@@ -223,7 +254,9 @@ async def search_bible_advanced(
         )
 
     return {
-        "total_count": response["record_count"],
+        "total_count": total,
+        "returned_count": len(results),
+        "has_more": offset + len(results) < total,
         "query": query,
         "search_type": search_type,
         "range": {
