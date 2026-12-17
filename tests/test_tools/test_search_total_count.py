@@ -56,9 +56,9 @@ async def test_count_only_ignores_limit():
         result = await search_bible(query="石榴", count_only=True, limit=1, offset=5)
 
     assert result["total_count"] == 31
-    assert fake.calls[-1]["limit"] is None
-    assert fake.calls[-1]["offset"] == 0
-    assert fake.calls[-1]["count_only"] is True
+    count_call = next(c for c in fake.calls if c["count_only"])
+    assert count_call["limit"] is None
+    assert count_call["offset"] == 0
 
 
 @pytest.mark.asyncio
@@ -169,7 +169,98 @@ async def test_advanced_range_reports_true_total():
     assert result["total_count"] == 75
     assert result["returned_count"] == 20
     assert result["has_more"] is True
-    count_call = fake.calls[-1]
+    count_call = next(c for c in fake.calls if c["count_only"])
     assert count_call["count_only"] is True
     assert count_call["scope"] == "range"
     assert (count_call["range_start"], count_call["range_end"]) == (1, 5)
+
+
+class ScriptAwareFake(FakeFHLSearch):
+    """模擬 gb 行為：只有字體對的時候才查得到（simplified_hits 為 True 表示只有簡體查得到）。"""
+
+    def __init__(self, total: int, simplified_hits: bool):
+        super().__init__(total)
+        self.simplified_hits = simplified_hits
+
+    async def search_bible(self, *, use_simplified=False, **kwargs):
+        if bool(use_simplified) != self.simplified_hits:
+            self.calls.append(dict(use_simplified=use_simplified, miss=True, **kwargs))
+            return {"status": "success", "record_count": 0, "record": []}
+        return await super().search_bible(use_simplified=use_simplified, **kwargs)
+
+
+@pytest.mark.asyncio
+async def test_simplified_query_retries_with_gb1():
+    """簡體關鍵字送到繁體模式（gb=0）查無時，自動改用 gb=1 再查並附註"""
+    fake = ScriptAwareFake(total=4, simplified_hits=True)
+    with patched(fake):
+        result = await search_bible(query="枣", limit=50)
+
+    assert result["total_count"] == 4
+    assert result["use_simplified"] is True
+    assert "簡體" in result["note"]
+    assert fake.calls[0]["use_simplified"] is False
+
+
+@pytest.mark.asyncio
+async def test_traditional_query_with_simplified_flag_retries_gb0():
+    """use_simplified=True 卻送繁體字：改用 gb=0 查到"""
+    fake = ScriptAwareFake(total=2, simplified_hits=False)
+    with patched(fake):
+        result = await search_bible(query="蘋果", use_simplified=True)
+
+    assert result["total_count"] == 2
+    assert result["use_simplified"] is False
+    assert "note" in result
+
+
+@pytest.mark.asyncio
+async def test_no_retry_for_strongs_or_english():
+    """原文編號與英文關鍵字不做字體重試"""
+    for query, stype in (("G26", "greek_number"), ("banana", "keyword")):
+        fake = ScriptAwareFake(total=5, simplified_hits=True)
+        with patched(fake):
+            result = await search_bible(query=query, search_type=stype)
+        assert result["total_count"] == 0
+        assert all(c["use_simplified"] is False for c in fake.calls)
+        assert "查無" in result["note"]
+
+
+@pytest.mark.asyncio
+async def test_count_only_returns_sample_results():
+    """count_only 附上前 3 筆出處，讓模型引用時有依據"""
+    fake = FakeFHLSearch(total=30)
+    with patched(fake):
+        result = await search_bible(query="愛", count_only=True)
+
+    assert result["total_count"] == 30
+    assert len(result["sample_results"]) == 3
+    assert "results" not in result
+
+
+@pytest.mark.asyncio
+async def test_advanced_count_only_and_greek_alias():
+    """search_bible_advanced 支援 count_only，search_type 接受 greek 別名"""
+    fake = FakeFHLSearch(total=30)
+    with patched(fake), patch("src.fhl_bible_mcp.tools.search.BookNameConverter") as conv:
+        conv.get_book_id = MagicMock(side_effect=[62, 62])
+        result = await search_bible_advanced(
+            query="G26", search_type="greek", range_start="約一", range_end="約一", count_only=True
+        )
+
+    assert result["total_count"] == 30
+    count_call = next(c for c in fake.calls if c["count_only"])
+    assert count_call["search_type"] == "greek_number"
+    assert count_call["scope"] == "range"
+    assert (count_call["range_start"], count_call["range_end"]) == (62, 62)
+
+
+def test_book_id_accepts_aliases():
+    """進階搜尋的書卷範圍接受「約一」與簡體縮寫"""
+    from src.fhl_bible_mcp.tools.search import _book_id
+    assert _book_id("約一") == 62
+    assert _book_id("约三") == 64
+    assert _book_id("创") == 1
+    assert _book_id("启") == 66
+    assert _book_id("Gen") == 1
+    assert _book_id("不存在") is None

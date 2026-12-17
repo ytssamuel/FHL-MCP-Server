@@ -37,6 +37,108 @@ async def _total_for_page(
     return await _count_matches(api, **search_kwargs)
 
 
+def _book_id(name: Any) -> Optional[int]:
+    """書卷名稱轉編號；先試直接對照，再用別名表（簡體、「約一」等寫法）。"""
+    name = str(name).strip()
+    book_id = BookNameConverter.get_book_id(name)
+    if book_id:
+        return book_id
+    normalized = BookNameConverter.normalize_book_name(name)
+    return BookNameConverter.get_book_id(normalized) if normalized else None
+
+
+def _has_cjk(text: str) -> bool:
+    return any("\u4e00" <= ch <= "\u9fff" for ch in text)
+
+
+def _format(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    return [
+        {
+            "book": r["chineses"],
+            "book_eng": r["engs"],
+            "chapter": r["chap"],
+            "verse": r["sec"],
+            "text": r["bible_text"],
+        }
+        for r in records
+    ]
+
+
+SAMPLE_SIZE = 3
+
+
+async def _run_search(
+    api: FHLAPIEndpoints,
+    search_kwargs: Dict[str, Any],
+    limit: int,
+    offset: int,
+    count_only: bool,
+) -> Dict[str, Any]:
+    """
+    執行搜尋，回傳 total_count / results / 字體資訊。
+
+    FHL se.php 只用 gb 指定的字體比對關鍵字：gb=0 只認繁體、gb=1 只認簡體。
+    關鍵字是中文而查無結果時，自動用另一種字體再查一次，
+    讓模型送錯字體（例如用「枣」查和合本）也查得到。
+    """
+
+    async def attempt(simplified: bool) -> Dict[str, Any]:
+        kw = dict(search_kwargs, use_simplified=simplified)
+        if count_only:
+            total = await _count_matches(api, **kw)
+            sample: List[Dict[str, Any]] = []
+            if total:
+                resp = await api.search_bible(**kw, limit=SAMPLE_SIZE, offset=0, count_only=False)
+                sample = _format(resp.get("record") or [])
+            return {"total": total, "results": sample}
+        resp = await api.search_bible(**kw, limit=limit, offset=offset, count_only=False)
+        records = resp.get("record") or []
+        total = await _total_for_page(api, len(records), limit, offset, **kw)
+        return {"total": total, "results": _format(records)}
+
+    asked = bool(search_kwargs.get("use_simplified"))
+    out = await attempt(asked)
+    out["use_simplified"] = asked
+    if (
+        out["total"] == 0
+        and search_kwargs.get("search_type", "keyword") == "keyword"
+        and _has_cjk(search_kwargs["query"])
+    ):
+        retry = await attempt(not asked)
+        if retry["total"]:
+            retry["use_simplified"] = not asked
+            tried, used = ("簡體", "繁體") if asked else ("繁體", "簡體")
+            retry["note"] = (
+                f"以{tried}字比對查無，已改用{used}字比對查到結果；回傳的經文是{used}。"
+            )
+            return retry
+    if out["total"] == 0:
+        out["note"] = (
+            "查無。和合本等中文版本請用中文關鍵字（繁簡皆可）；英文關鍵字請改用 version='kjv'。"
+            "關鍵字是子字串比對，可試試較短或不同的寫法。"
+        )
+    return out
+
+
+def _response(out: Dict[str, Any], base: Dict[str, Any], count_only: bool,
+              limit: int, offset: int) -> Dict[str, Any]:
+    resp = {"total_count": out["total"], **base}
+    if count_only:
+        resp["sample_results"] = out["results"]
+    else:
+        resp.update(
+            returned_count=len(out["results"]),
+            has_more=offset + len(out["results"]) < out["total"],
+            limit=limit,
+            offset=offset,
+            results=out["results"],
+        )
+    resp["use_simplified"] = out["use_simplified"]
+    if "note" in out:
+        resp["note"] = out["note"]
+    return resp
+
+
 async def search_bible(
     query: str,
     search_type: str = "keyword",
@@ -51,21 +153,14 @@ async def search_bible(
     在聖經中搜尋關鍵字或原文編號
 
     Args:
-        query: 搜尋內容（關鍵字或原文編號）
-        search_type: 搜尋類型
-            - "keyword": 關鍵字搜尋
-            - "greek_number": 希臘文編號搜尋
-            - "hebrew_number": 希伯來文編號搜尋
-        scope: 搜尋範圍
-            - "all": 全部聖經
-            - "ot": 舊約
-            - "nt": 新約
-            - "range": 指定範圍（需配合 range_start, range_end）
-        version: 聖經版本代碼
+        query: 搜尋內容（關鍵字或原文編號）；關鍵字是子字串比對
+        search_type: "keyword" / "greek_number" / "hebrew_number"
+        scope: "all" / "ot" / "nt"
+        version: 聖經版本代碼（預設 unv 和合本）
         limit: 最多返回筆數
         offset: 跳過筆數（用於分頁）
-        use_simplified: 是否使用簡體中文
-        count_only: 是否只返回結果筆數
+        use_simplified: True 時以簡體比對關鍵字並回傳簡體經文；查無時自動改用另一種字體
+        count_only: 只回傳總數，外加前 3 筆出處（sample_results）
 
     Returns:
         搜尋結果字典
@@ -73,28 +168,13 @@ async def search_bible(
     Raises:
         InvalidParameterError: 參數錯誤
     """
-    # 驗證搜尋類型
-    search_type_map = {
-        "keyword": 0,
-        "greek_number": 1,
-        "hebrew_number": 2,
-    }
-
-    if search_type not in search_type_map:
+    if search_type not in ("keyword", "greek_number", "hebrew_number"):
         raise InvalidParameterError(
             parameter="search_type",
             value=search_type,
             reason="無效的搜尋類型，應為 'keyword', 'greek_number', 或 'hebrew_number'"
         )
-
-    # 驗證範圍
-    scope_map = {
-        "all": 0,
-        "nt": 1,
-        "ot": 2,
-    }
-
-    if scope not in scope_map:
+    if scope not in ("all", "nt", "ot"):
         raise InvalidParameterError(
             parameter="scope",
             value=scope,
@@ -102,49 +182,14 @@ async def search_bible(
         )
 
     search_kwargs = dict(
-        query=query, search_type=search_type, scope=scope, version=version
+        query=query, search_type=search_type, scope=scope, version=version,
+        use_simplified=use_simplified,
     )
-
     async with FHLAPIEndpoints() as api:
-        # 如果只要筆數：不帶 limit/offset，否則總數會被截斷
-        if count_only:
-            return {
-                "total_count": await _count_matches(api, **search_kwargs),
-                "query": query,
-                "search_type": search_type,
-                "scope": scope,
-            }
+        out = await _run_search(api, search_kwargs, limit, offset, count_only)
 
-        response = await api.search_bible(
-            **search_kwargs, limit=limit, offset=offset, count_only=False
-        )
-        records = response.get("record") or []
-        total = await _total_for_page(api, len(records), limit, offset, **search_kwargs)
-
-    # 格式化搜尋結果
-    results = []
-    for record in records:
-        results.append(
-            {
-                "book": record["chineses"],
-                "book_eng": record["engs"],
-                "chapter": record["chap"],
-                "verse": record["sec"],
-                "text": record["bible_text"],
-            }
-        )
-
-    return {
-        "total_count": total,
-        "returned_count": len(results),
-        "has_more": offset + len(results) < total,
-        "query": query,
-        "search_type": search_type,
-        "scope": scope,
-        "limit": limit,
-        "offset": offset,
-        "results": results,
-    }
+    base = {"query": query, "search_type": search_type, "scope": scope}
+    return _response(out, base, count_only, limit, offset)
 
 
 async def search_bible_advanced(
@@ -156,19 +201,21 @@ async def search_bible_advanced(
     limit: int = 50,
     offset: int = 0,
     use_simplified: bool = False,
+    count_only: bool = False,
 ) -> Dict[str, Any]:
     """
     進階聖經搜尋（支援指定書卷範圍）
 
     Args:
         query: 搜尋內容
-        search_type: 搜尋類型
-        range_start: 起始書卷（如 "創" 或 "Gen"）
-        range_end: 結束書卷（如 "啟" 或 "Rev"）
+        search_type: "keyword" / "greek_number" / "hebrew_number"（也接受 "greek" / "hebrew"）
+        range_start: 起始書卷（編號 1-66、"創" 或 "Gen"）
+        range_end: 結束書卷（編號 1-66、"啟" 或 "Rev"）
         version: 聖經版本代碼
         limit: 最多返回筆數
         offset: 跳過筆數
-        use_simplified: 是否使用簡體中文
+        use_simplified: 同 search_bible
+        count_only: 同 search_bible
 
     Returns:
         搜尋結果字典
@@ -176,25 +223,20 @@ async def search_bible_advanced(
     Raises:
         InvalidParameterError: 參數錯誤
     """
-    # 如果沒有指定範圍，使用一般搜尋
     if not range_start or not range_end:
         return await search_bible(
             query=query,
-            search_type=search_type,
+            search_type={"greek": "greek_number", "hebrew": "hebrew_number"}.get(search_type, search_type),
             scope="all",
             version=version,
             limit=limit,
             offset=offset,
             use_simplified=use_simplified,
+            count_only=count_only,
         )
 
-    # 自動轉換參數型別
-    range_start_str = str(range_start) if isinstance(range_start, int) else range_start
-    range_end_str = str(range_end) if isinstance(range_end, int) else range_end
-
-    # 取得書卷編號
-    start_id = BookNameConverter.get_book_id(range_start_str)
-    end_id = BookNameConverter.get_book_id(range_end_str)
+    start_id = _book_id(range_start)
+    end_id = _book_id(range_end)
 
     if not start_id or not end_id:
         raise InvalidParameterError(
@@ -202,68 +244,31 @@ async def search_bible_advanced(
             value=f"{range_start} - {range_end}",
             reason="無效的書卷範圍"
         )
-
     if start_id > end_id:
         raise InvalidParameterError(
             parameter="range",
             value=f"{range_start} > {range_end}",
             reason="起始書卷不能大於結束書卷"
         )
-
-    # 驗證搜尋類型
-    search_type_map = {
-        "keyword": 0,
-        "greek": 1,
-        "hebrew": 2,
-    }
-
-    if search_type not in search_type_map:
+    if search_type not in ("keyword", "greek_number", "hebrew_number", "greek", "hebrew"):
         raise InvalidParameterError(
             parameter="search_type",
             value=search_type,
-            reason="無效的搜尋類型"
+            reason="無效的搜尋類型，應為 'keyword', 'greek_number', 或 'hebrew_number'"
         )
 
     search_kwargs = dict(
         query=query,
-        search_type=search_type,
+        search_type={"greek": "greek_number", "hebrew": "hebrew_number"}.get(search_type, search_type),
         scope="range",
         version=version,
         range_start=start_id,
         range_end=end_id,
+        use_simplified=use_simplified,
     )
-
     async with FHLAPIEndpoints() as api:
-        response = await api.search_bible(
-            **search_kwargs, limit=limit, offset=offset, count_only=False
-        )
-        records = response.get("record") or []
-        total = await _total_for_page(api, len(records), limit, offset, **search_kwargs)
+        out = await _run_search(api, search_kwargs, limit, offset, count_only)
 
-    # 格式化結果
-    results = []
-    for record in records:
-        results.append(
-            {
-                "book": record["chineses"],
-                "book_eng": record["engs"],
-                "chapter": record["chap"],
-                "verse": record["sec"],
-                "text": record["bible_text"],
-            }
-        )
-
-    return {
-        "total_count": total,
-        "returned_count": len(results),
-        "has_more": offset + len(results) < total,
-        "query": query,
-        "search_type": search_type,
-        "range": {
-            "start": range_start,
-            "end": range_end,
-        },
-        "limit": limit,
-        "offset": offset,
-        "results": results,
-    }
+    base = {"query": query, "search_type": search_type,
+            "range": {"start": range_start, "end": range_end}}
+    return _response(out, base, count_only, limit, offset)
