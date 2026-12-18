@@ -8,50 +8,13 @@ import logging
 from typing import Any
 
 from fhl_bible_mcp.api.endpoints import FHLAPIEndpoints
+from fhl_bible_mcp.utils.booknames import deutero_book_table
 
 logger = logging.getLogger(__name__)
 
 # Apocrypha book mapping (Book ID 101-115)
-APOCRYPHA_BOOKS = {
-    # Chinese abbreviations
-    "多": {"id": 101, "name_zh": "多俾亞傳", "name_en": "Tobit"},
-    "友": {"id": 102, "name_zh": "友弟德傳", "name_en": "Judith"},
-    "加上": {"id": 103, "name_zh": "瑪加伯上", "name_en": "1 Maccabees"},
-    "加下": {"id": 104, "name_zh": "瑪加伯下", "name_en": "2 Maccabees"},
-    "智": {"id": 105, "name_zh": "智慧篇", "name_en": "Wisdom"},
-    "德": {"id": 106, "name_zh": "德訓篇", "name_en": "Sirach"},
-    "巴": {"id": 107, "name_zh": "巴錄書", "name_en": "Baruch"},
-    "耶信": {"id": 108, "name_zh": "耶利米書信", "name_en": "Letter of Jeremiah"},
-    "但補": {"id": 109, "name_zh": "但以理補篇", "name_en": "Additions to Daniel"},
-    # Chinese full names (常用別名)
-    "多俾亞傳": {"id": 101, "name_zh": "多俾亞傳", "name_en": "Tobit"},
-    "友弟德傳": {"id": 102, "name_zh": "友弟德傳", "name_en": "Judith"},
-    "瑪加伯上": {"id": 103, "name_zh": "瑪加伯上", "name_en": "1 Maccabees"},
-    "瑪加伯下": {"id": 104, "name_zh": "瑪加伯下", "name_en": "2 Maccabees"},
-    "智慧篇": {"id": 105, "name_zh": "智慧篇", "name_en": "Wisdom"},
-    "德訓篇": {"id": 106, "name_zh": "德訓篇", "name_en": "Sirach"},
-    "便西拉智訓": {"id": 106, "name_zh": "德訓篇", "name_en": "Sirach"},  # 別名
-    "巴錄書": {"id": 107, "name_zh": "巴錄書", "name_en": "Baruch"},
-    "耶利米書信": {"id": 108, "name_zh": "耶利米書信", "name_en": "Letter of Jeremiah"},
-    "但以理補篇": {"id": 109, "name_zh": "但以理補篇", "name_en": "Additions to Daniel"},
-    # English abbreviations
-    "Tob": {"id": 101, "name_zh": "多俾亞傳", "name_en": "Tobit"},
-    "Jdt": {"id": 102, "name_zh": "友弟德傳", "name_en": "Judith"},
-    "1Mac": {"id": 103, "name_zh": "瑪加伯上", "name_en": "1 Maccabees"},
-    "2Mac": {"id": 104, "name_zh": "瑪加伯下", "name_en": "2 Maccabees"},
-    "Wis": {"id": 105, "name_zh": "智慧篇", "name_en": "Wisdom"},
-    "Sir": {"id": 106, "name_zh": "德訓篇", "name_en": "Sirach"},
-    "Bar": {"id": 107, "name_zh": "巴錄書", "name_en": "Baruch"},
-    "EpJer": {"id": 108, "name_zh": "耶利米書信", "name_en": "Letter of Jeremiah"},
-    # English full names
-    "Tobit": {"id": 101, "name_zh": "多俾亞傳", "name_en": "Tobit"},
-    "Judith": {"id": 102, "name_zh": "友弟德傳", "name_en": "Judith"},
-    "1 Maccabees": {"id": 103, "name_zh": "瑪加伯上", "name_en": "1 Maccabees"},
-    "2 Maccabees": {"id": 104, "name_zh": "瑪加伯下", "name_en": "2 Maccabees"},
-    "Wisdom": {"id": 105, "name_zh": "智慧篇", "name_en": "Wisdom"},
-    "Sirach": {"id": 106, "name_zh": "德訓篇", "name_en": "Sirach"},
-    "Baruch": {"id": 107, "name_zh": "巴錄書", "name_en": "Baruch"},
-}
+# 單一來源：utils/booknames.py 的 BIBLE_BOOKS 與 DEUTERO_ALIASES（依 FHL 實際編號）
+APOCRYPHA_BOOKS = deutero_book_table(101, 115)
 
 
 def get_apocrypha_tool_definitions() -> list[dict[str, Any]]:
@@ -65,8 +28,10 @@ def get_apocrypha_tool_definitions() -> list[dict[str, Any]]:
         {
             "name": "get_apocrypha_verse",
             "description": (
-                "查詢次經 (Apocrypha) 經文內容。支援書卷 101-115。\n"
-                "包含：多俾亞傳、友弟德傳、瑪加伯上下、智慧篇、德訓篇(便西拉智訓)、巴錄書等。"
+                "查詢次經 (Apocrypha) 經文內容（1933 年聖公會版），共 15 卷，編號 101-115：\n"
+                "101 瑪加伯上、102 瑪加伯下、103 多比傳、104 猶滴傳、105 便西拉智訓、106 所羅門智訓、"
+                "107 以斯拉上、108 以斯拉下、109 巴錄書、110 耶利米書信、111 瑪拿西禱詞、112 三童歌、"
+                "113 蘇撒拿傳、114 比勒與大龍、115 以斯帖補篇。"
             ),
             "inputSchema": {
                 "type": "object",
@@ -74,10 +39,8 @@ def get_apocrypha_tool_definitions() -> list[dict[str, Any]]:
                     "book": {
                         "type": "string",
                         "description": (
-                            "次經書卷名稱（支援多種格式）。\n"
-                            "中文縮寫：'多', '友', '加上', '加下', '智', '德', '巴', '耶信', '但補'\n"
-                            "中文全名：'多俾亞傳', '友弟德傳', '瑪加伯上', '瑪加伯下', '智慧篇', '德訓篇', '便西拉智訓', '巴錄書' 等\n"
-                            "英文：'Tob', 'Jdt', '1Mac', '2Mac', 'Wis', 'Sir', 'Bar', 'Tobit', 'Judith', 'Sirach' 等"
+                            "次經書卷：編號（101-115）、中文名（如 '多比傳'、'便西拉智訓'）"
+                            "或英文名（如 'Tobit'、'Sirach'、'1 Maccabees'）。常見異名如 '多俾亞傳'、'德訓篇'、'智慧篇' 也可。"
                         ),
                     },
                     "chapter": {
@@ -244,7 +207,13 @@ async def handle_search_apocrypha(
         )
         
         if result.get("status") == "success":
-            record_count = result.get("record_count", 0)
+            returned = len(result.get("record", []))
+            # FHL 的 record_count 會被 limit / offset 截斷；第一頁沒填滿時就是總數，否則另外查真實總數
+            if offset == 0 and (limit is None or returned < limit):
+                record_count = returned
+            else:
+                counted = await api_client.search_apocrypha(query=query, count_only=True)
+                record_count = int(counted.get("record_count", returned))
             key = result.get("key", query)
             
             # Format search results with proper book names

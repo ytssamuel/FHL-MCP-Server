@@ -16,7 +16,7 @@ def get_articles_tool_definitions() -> list[dict[str, Any]]:
     return [
         {
             "name": "search_fhl_articles",
-            "description": """搜尋信望愛站的文章。
+            "description": """搜尋信望愛站的文章（靈修、專欄等）。要查某節經文的註釋，請改用 get_commentary。
 
 可以依據標題、作者、內容、摘要、專欄、發表日期等條件搜尋。
 **至少需要提供一個搜尋條件**。

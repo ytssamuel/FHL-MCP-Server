@@ -8,48 +8,13 @@ import logging
 from typing import Any
 
 from fhl_bible_mcp.api.endpoints import FHLAPIEndpoints
+from fhl_bible_mcp.utils.booknames import deutero_book_table
 
 logger = logging.getLogger(__name__)
 
 # Apostolic Fathers book mapping (Book ID 201-217)
-APOSTOLIC_FATHERS_BOOKS = {
-    # Chinese abbreviations
-    "革": {"id": 201, "name_zh": "革利免前書", "name_en": "1 Clement"},
-    "革二": {"id": 202, "name_zh": "革利免後書", "name_en": "2 Clement"},
-    "伊": {"id": 203, "name_zh": "伊格那丟書信", "name_en": "Ignatius"},
-    "坡": {"id": 204, "name_zh": "坡旅甲書信", "name_en": "Polycarp"},
-    "黑": {"id": 205, "name_zh": "黑馬牧人書", "name_en": "Shepherd of Hermas"},
-    "巴": {"id": 206, "name_zh": "巴拿巴書", "name_en": "Barnabas"},
-    "訓": {"id": 207, "name_zh": "十二使徒遺訓", "name_en": "Didache"},
-    "帕": {"id": 216, "name_zh": "帕皮亞殘篇", "name_en": "Papias Fragments"},
-    # Chinese full names
-    "革利免前書": {"id": 201, "name_zh": "革利免前書", "name_en": "1 Clement"},
-    "革利免後書": {"id": 202, "name_zh": "革利免後書", "name_en": "2 Clement"},
-    "伊格那丟書信": {"id": 203, "name_zh": "伊格那丟書信", "name_en": "Ignatius"},
-    "坡旅甲書信": {"id": 204, "name_zh": "坡旅甲書信", "name_en": "Polycarp"},
-    "黑馬牧人書": {"id": 205, "name_zh": "黑馬牧人書", "name_en": "Shepherd of Hermas"},
-    "巴拿巴書": {"id": 206, "name_zh": "巴拿巴書", "name_en": "Barnabas"},
-    "十二使徒遺訓": {"id": 207, "name_zh": "十二使徒遺訓", "name_en": "Didache"},
-    "帕皮亞殘篇": {"id": 216, "name_zh": "帕皮亞殘篇", "name_en": "Papias Fragments"},
-    # English abbreviations
-    "1Clem": {"id": 201, "name_zh": "革利免前書", "name_en": "1 Clement"},
-    "2Clem": {"id": 202, "name_zh": "革利免後書", "name_en": "2 Clement"},
-    "Ign": {"id": 203, "name_zh": "伊格那丟書信", "name_en": "Ignatius"},
-    "Pol": {"id": 204, "name_zh": "坡旅甲書信", "name_en": "Polycarp"},
-    "Herm": {"id": 205, "name_zh": "黑馬牧人書", "name_en": "Shepherd of Hermas"},
-    "Barn": {"id": 206, "name_zh": "巴拿巴書", "name_en": "Barnabas"},
-    "Did": {"id": 207, "name_zh": "十二使徒遺訓", "name_en": "Didache"},
-    "Pap": {"id": 216, "name_zh": "帕皮亞殘篇", "name_en": "Papias Fragments"},
-    # English full names
-    "1 Clement": {"id": 201, "name_zh": "革利免前書", "name_en": "1 Clement"},
-    "2 Clement": {"id": 202, "name_zh": "革利免後書", "name_en": "2 Clement"},
-    "Ignatius": {"id": 203, "name_zh": "伊格那丟書信", "name_en": "Ignatius"},
-    "Polycarp": {"id": 204, "name_zh": "坡旅甲書信", "name_en": "Polycarp"},
-    "Shepherd of Hermas": {"id": 205, "name_zh": "黑馬牧人書", "name_en": "Shepherd of Hermas"},
-    "Barnabas": {"id": 206, "name_zh": "巴拿巴書", "name_en": "Barnabas"},
-    "Didache": {"id": 207, "name_zh": "十二使徒遺訓", "name_en": "Didache"},
-    "Papias Fragments": {"id": 216, "name_zh": "帕皮亞殘篇", "name_en": "Papias Fragments"},
-}
+# 單一來源：utils/booknames.py 的 BIBLE_BOOKS 與 DEUTERO_ALIASES（依 FHL 實際編號）
+APOSTOLIC_FATHERS_BOOKS = deutero_book_table(201, 217)
 
 
 def get_apostolic_fathers_tool_definitions() -> list[dict[str, Any]]:
@@ -63,9 +28,10 @@ def get_apostolic_fathers_tool_definitions() -> list[dict[str, Any]]:
         {
             "name": "get_apostolic_fathers_verse",
             "description": (
-                "查詢使徒教父 (Apostolic Fathers) 文獻內容。支援書卷 201-217。\n"
-                "包含：革利免前後書、伊格那丟書信、坡旅甲書信、黑馬牧人書、"
-                "巴拿巴書、十二使徒遺訓、帕皮亞殘篇等。"
+                "查詢使徒教父 (Apostolic Fathers) 文獻內容（黃錫木主編版），共 17 卷，編號 201-217：\n"
+                "201 革利免前書、202 革利免後書、203-209 伊格那丟的七封書信（致以弗所、馬內夏、他拉勒、羅馬、"
+                "非拉鐵非、士每拿人書，及致坡旅甲書）、210 坡旅甲致腓立比人書、211 坡旅甲殉道記、"
+                "212 十二使徒遺訓、213 巴拿巴書信、214 黑馬牧人書、215 致丟格那妥書、216 帕皮亞殘篇、217 眾長老的傳統。"
             ),
             "inputSchema": {
                 "type": "object",
@@ -73,12 +39,8 @@ def get_apostolic_fathers_tool_definitions() -> list[dict[str, Any]]:
                     "book": {
                         "type": "string",
                         "description": (
-                            "使徒教父書卷名稱（支援多種格式）。\n"
-                            "中文縮寫：'革', '革二', '伊', '坡', '黑', '巴', '訓', '帕'\n"
-                            "中文全名：'革利免前書', '革利免後書', '伊格那丟書信', '坡旅甲書信', "
-                            "'黑馬牧人書', '巴拿巴書', '十二使徒遺訓', '帕皮亞殘篇'\n"
-                            "英文：'1Clem', '2Clem', 'Ign', 'Pol', 'Herm', 'Barn', 'Did', 'Pap', "
-                            "'1 Clement', 'Ignatius', 'Didache' 等"
+                            "使徒教父書卷：編號（201-217）、中文名（如 '十二使徒遺訓'、'伊格那丟致羅馬人書'）"
+                            "或英文名（如 'Didache'、'1 Clement'）。"
                         ),
                     },
                     "chapter": {
@@ -245,7 +207,13 @@ async def handle_search_apostolic_fathers(
         )
         
         if result.get("status") == "success":
-            record_count = result.get("record_count", 0)
+            returned = len(result.get("record", []))
+            # FHL 的 record_count 會被 limit / offset 截斷；第一頁沒填滿時就是總數，否則另外查真實總數
+            if offset == 0 and (limit is None or returned < limit):
+                record_count = returned
+            else:
+                counted = await api_client.search_apostolic_fathers(query=query, count_only=True)
+                record_count = int(counted.get("record_count", returned))
             key = result.get("key", query)
             
             # Format search results with proper book names

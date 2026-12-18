@@ -1,0 +1,2250 @@
+[
+ {
+  "id": "V01",
+  "question": "約翰福音 3:16 和合本怎麼寫？",
+  "call": [
+   "get_bible_verse",
+   {
+    "book": "約翰福音",
+    "chapter": 3,
+    "verse": "16",
+    "version": "unv"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "神愛世人",
+     "獨生子",
+     "永生"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V02",
+  "question": "羅馬書 8 章 28 節的經文是什麼？",
+  "call": [
+   "get_bible_verse",
+   {
+    "book": "羅馬書",
+    "chapter": 8,
+    "verse": "28"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "萬事都互相效力",
+     "按他旨意被召"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V03",
+  "question": "诗篇23篇第1节和合本怎么说？",
+  "call": [
+   "get_bible_verse",
+   {
+    "book": "诗篇",
+    "chapter": 23,
+    "verse": "1",
+    "version": "unv"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "耶和華是我的牧者",
+     "必不致缺乏"
+    ]
+   ]
+  ],
+  "xfail": "簡體書名「诗篇」要等 fix/clearer-tool-errors 合併後才支援",
+  "xfail_strict": false
+ },
+ {
+  "id": "V04",
+  "question": "What does Philippians 4:13 say in the KJV?",
+  "call": [
+   "get_bible_verse",
+   {
+    "book": "Philippians",
+    "chapter": 4,
+    "verse": "13",
+    "version": "kjv"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "I can do all things through Christ"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V05",
+  "question": "約翰福音 3:16 在和合本2010 是怎麼翻的？",
+  "call": [
+   "query_verse_citation",
+   {
+    "citation": "約 3:16",
+    "version": "rcuv"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     [
+      "上帝愛世人"
+     ],
+     "獨一的兒子"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V06",
+  "question": "創世記第一章最後一節說什麼？",
+  "call": [
+   "get_bible_verse",
+   {
+    "book": "創世記",
+    "chapter": 1,
+    "verse": "31"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "甚好",
+     "第六日"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "H01",
+  "question": "詩篇 117 篇一共有幾節？",
+  "call": [
+   "get_bible_chapter",
+   {
+    "book": "詩篇",
+    "chapter": 117
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    2
+   ]
+  ]
+ },
+ {
+  "id": "H02",
+  "question": "猶大書總共有幾節？",
+  "call": [
+   "get_bible_chapter",
+   {
+    "book": "猶大書",
+    "chapter": 1
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    25
+   ]
+  ]
+ },
+ {
+  "id": "H03",
+  "question": "诗篇119篇有多少节？",
+  "call": [
+   "get_bible_chapter",
+   {
+    "book": "詩篇",
+    "chapter": 119
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    176
+   ]
+  ]
+ },
+ {
+  "id": "H04",
+  "question": "請把詩篇 117 篇整篇經文列出來",
+  "call": [
+   "get_bible_chapter",
+   {
+    "book": "詩篇",
+    "chapter": 117
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "萬國啊",
+     "耶和華的誠實存到永遠"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Q01",
+  "question": "幫我查 太 5:3-5",
+  "call": [
+   "query_verse_citation",
+   {
+    "citation": "太 5:3-5"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "虛心的人有福了",
+     "哀慟的人有福了",
+     "溫柔的人有福了"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Q02",
+  "question": "Rom 12:2 KJV",
+  "call": [
+   "query_verse_citation",
+   {
+    "citation": "Rom 12:2",
+    "version": "kjv"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "be not conformed to this world",
+     "renewing of your mind"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Q03",
+  "question": "林前 13:13 是哪一句？",
+  "call": [
+   "query_verse_citation",
+   {
+    "citation": "林前 13:13"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "最大的是愛"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "S01",
+  "question": "和合本中「以馬內利」出現在哪幾節？",
+  "call": [
+   "search_bible",
+   {
+    "query": "以馬內利",
+    "version": "unv"
+   }
+  ],
+  "expect": [
+   [
+    "ref",
+    [
+     "賽",
+     "以賽亞書"
+    ],
+    7,
+    14
+   ],
+   [
+    "ref",
+    [
+     "賽",
+     "以賽亞書"
+    ],
+    8,
+    8
+   ],
+   [
+    "ref",
+    [
+     "太",
+     "馬太福音"
+    ],
+    1,
+    23
+   ]
+  ]
+ },
+ {
+  "id": "S02",
+  "question": "「雅比斯」這個名字在聖經中出現在幾節經文？",
+  "call": [
+   "search_bible",
+   {
+    "query": "雅比斯",
+    "count_only": true
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    3
+   ]
+  ]
+ },
+ {
+  "id": "S03",
+  "question": "新約中有幾節經文提到「恩典」？",
+  "call": [
+   "search_bible",
+   {
+    "query": "恩典",
+    "scope": "nt",
+    "count_only": true
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    35
+   ]
+  ]
+ },
+ {
+  "id": "S04",
+  "question": "新約裡「阿們」出現在幾節？",
+  "call": [
+   "search_bible",
+   {
+    "query": "阿們",
+    "scope": "nt",
+    "count_only": true
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    32
+   ]
+  ]
+ },
+ {
+  "id": "S05",
+  "question": "和合本中含有「平安」的經文共有幾節？",
+  "call": [
+   "search_bible",
+   {
+    "query": "平安",
+    "version": "unv",
+    "count_only": true
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    346
+   ]
+  ]
+ },
+ {
+  "id": "S06",
+  "question": "圣经里哪里提到以马内利？",
+  "call": [
+   "search_bible",
+   {
+    "query": "以馬內利"
+   }
+  ],
+  "expect": [
+   [
+    "ref",
+    [
+     "賽",
+     "以賽亞書"
+    ],
+    7,
+    14
+   ],
+   [
+    "ref",
+    [
+     "太",
+     "馬太福音"
+    ],
+    1,
+    23
+   ]
+  ]
+ },
+ {
+  "id": "S07",
+  "question": "How many verses in the KJV New Testament contain the word \"love\"?",
+  "call": [
+   "search_bible",
+   {
+    "query": "love",
+    "version": "kjv",
+    "scope": "nt",
+    "count_only": true
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    265
+   ]
+  ]
+ },
+ {
+  "id": "S08",
+  "question": "聖經哪裡提到彩虹？",
+  "call": [
+   "search_bible",
+   {
+    "query": "虹"
+   }
+  ],
+  "expect": [
+   [
+    "ref",
+    [
+     "創",
+     "創世記"
+    ],
+    9,
+    13
+   ]
+  ]
+ },
+ {
+  "id": "S09",
+  "question": "Where is Jabez mentioned in the KJV?",
+  "call": [
+   "search_bible",
+   {
+    "query": "Jabez",
+    "version": "kjv"
+   }
+  ],
+  "expect": [
+   [
+    "ref",
+    [
+     "1 Chronicles",
+     "1Chr",
+     "1 Chr",
+     "代上",
+     "歷代志上"
+    ],
+    4,
+    9
+   ]
+  ]
+ },
+ {
+  "id": "A01",
+  "question": "腓立比書中有幾節經文提到「喜樂」？",
+  "call": [
+   "search_bible_advanced",
+   {
+    "query": "喜樂",
+    "range_start": 50,
+    "range_end": 50,
+    "count_only": true
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    9
+   ]
+  ]
+ },
+ {
+  "id": "A02",
+  "question": "希伯來書裡「信心」出現在幾節？",
+  "call": [
+   "search_bible_advanced",
+   {
+    "query": "信心",
+    "range_start": 58,
+    "range_end": 58,
+    "count_only": true
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    8
+   ]
+  ]
+ },
+ {
+  "id": "A03",
+  "question": "傳道書中「虛空」出現在幾節經文？",
+  "call": [
+   "search_bible_advanced",
+   {
+    "query": "虛空",
+    "range_start": 21,
+    "range_end": 21,
+    "count_only": false,
+    "limit": 50
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    25
+   ]
+  ]
+ },
+ {
+  "id": "A04",
+  "question": "馬太福音提到「天國」的經文有幾節？",
+  "call": [
+   "search_bible_advanced",
+   {
+    "query": "天國",
+    "range_start": 40,
+    "range_end": 40,
+    "count_only": true
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    37
+   ]
+  ]
+ },
+ {
+  "id": "A05",
+  "question": "箴言裡有幾節經文含有「智慧」？",
+  "call": [
+   "search_bible_advanced",
+   {
+    "query": "智慧",
+    "range_start": 20,
+    "range_end": 20,
+    "count_only": true
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    114
+   ]
+  ]
+ },
+ {
+  "id": "A06",
+  "question": "约翰一书里「爱」字出现在几节经文？",
+  "call": [
+   "search_bible_advanced",
+   {
+    "query": "爱",
+    "range_start": 62,
+    "range_end": 62,
+    "count_only": true,
+    "use_simplified": true
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    30
+   ]
+  ]
+ },
+ {
+  "id": "W01",
+  "question": "創世記 1:1 希伯來原文的第一個字是什麼？是什麼意思？",
+  "call": [
+   "get_word_analysis",
+   {
+    "book": "創世記",
+    "chapter": 1,
+    "verse": 1
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     [
+      "בְּרֵאשִׁית",
+      "רֵאשִׁית",
+      "bereshit",
+      "bereshith",
+      "reshit"
+     ],
+     [
+      "開始",
+      "起初",
+      "太初"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "W02",
+  "question": "約翰福音 1:1 的「道」原文是哪個希臘字？",
+  "call": [
+   "get_word_analysis",
+   {
+    "book": "約翰福音",
+    "chapter": 1,
+    "verse": 1
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     [
+      "λόγος",
+      "λογος",
+      "logos"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "W03",
+  "question": "約翰福音 1:1 的希臘原文是什麼？",
+  "call": [
+   "get_word_analysis",
+   {
+    "book": "約翰福音",
+    "chapter": 1,
+    "verse": 1
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     [
+      "Ἐν ἀρχῇ ἦν ὁ λόγος",
+      "ἀρχῇ"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "K01",
+  "question": "Strong's G26 是哪個希臘字？什麼意思？",
+  "call": [
+   "lookup_strongs",
+   {
+    "number": "G26",
+    "testament": "NT"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     [
+      "ἀγάπη",
+      "agape"
+     ],
+     "愛"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "K02",
+  "question": "H7965 這個希伯來字是什麼意思？",
+  "call": [
+   "lookup_strongs",
+   {
+    "number": "H7965"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     [
+      "שָׁלוֹם",
+      "shalom",
+      "shalowm"
+     ],
+     "平安"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "K03",
+  "question": "Strong's G3056 在欽定本最常被翻成哪個英文字？",
+  "call": [
+   "lookup_strongs",
+   {
+    "number": "G3056"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     [
+      "word"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "O01",
+  "question": "希臘字 G5368（φιλέω）在新約出現在幾節經文？",
+  "call": [
+   "search_strongs_occurrences",
+   {
+    "number": "G5368",
+    "limit": 100
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    21
+   ]
+  ]
+ },
+ {
+  "id": "O02",
+  "question": "H7965（shalom）在舊約出現在幾節？",
+  "call": [
+   "search_strongs_occurrences",
+   {
+    "number": "H7965",
+    "testament": "OT",
+    "limit": 1
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    208
+   ]
+  ]
+ },
+ {
+  "id": "O03",
+  "question": "λόγος（G3056）在新約中出現在幾節經文？",
+  "call": [
+   "search_strongs_occurrences",
+   {
+    "number": "G3056",
+    "testament": "NT",
+    "limit": 1
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    317
+   ]
+  ]
+ },
+ {
+  "id": "C01",
+  "question": "信望愛站的註釋怎麼解釋約翰福音 3:16？",
+  "call": [
+   "get_commentary",
+   {
+    "book": "約翰福音",
+    "chapter": 3,
+    "verse": 16
+   }
+  ],
+  "expect": [
+   [
+    "tool",
+    [
+     "get_commentary"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "C02",
+  "question": "羅馬書 1:17 有什麼註釋？",
+  "call": [
+   "get_commentary",
+   {
+    "book": "羅馬書",
+    "chapter": 1,
+    "verse": 17
+   }
+  ],
+  "expect": [
+   [
+    "tool",
+    [
+     "get_commentary"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "C03",
+  "question": "Is there a commentary on Genesis 1:1?",
+  "call": [
+   "get_commentary",
+   {
+    "book": "創世記",
+    "chapter": 1,
+    "verse": 1
+   }
+  ],
+  "expect": [
+   [
+    "tool",
+    [
+     "get_commentary"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "L01",
+  "question": "可以查哪些註釋書？",
+  "call": [
+   "list_commentaries",
+   {}
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "信望愛站註釋",
+     "串珠"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "L02",
+  "question": "總共有幾本註釋書可以用？",
+  "call": [
+   "list_commentaries",
+   {}
+  ],
+  "expect": [
+   [
+    "count",
+    7
+   ]
+  ]
+ },
+ {
+  "id": "L03",
+  "question": "有收錄哪些牧師的講道？",
+  "call": [
+   "list_commentaries",
+   {}
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "蔡茂堂",
+     "盧俊義",
+     "康來昌"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "M01",
+  "question": "信望愛站註釋中，哪些段落提到尼哥底母？",
+  "call": [
+   "search_commentary",
+   {
+    "keyword": "尼哥底母"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     [
+      "約翰福音 3",
+      "約翰福音3",
+      "約 3",
+      "約3"
+     ],
+     [
+      "約翰福音 7",
+      "約翰福音7",
+      "約 7",
+      "約7"
+     ],
+     [
+      "約翰福音 19",
+      "約翰福音19",
+      "約 19",
+      "約19"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "M02",
+  "question": "註釋書裡提到「撒該」的有哪些段落？",
+  "call": [
+   "search_commentary",
+   {
+    "keyword": "撒該"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     [
+      "路加福音 19",
+      "路加福音19",
+      "路 19",
+      "路19"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "T01",
+  "question": "Torrey 主題查經裡關於「禱告」有哪些主題？",
+  "call": [
+   "get_topic_study",
+   {
+    "keyword": "禱告",
+    "source": "torrey_zh"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "苦難中的禱告"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "T02",
+  "question": "Nave's topical Bible 裡 faith 這個主題列了哪些經文？",
+  "call": [
+   "get_topic_study",
+   {
+    "keyword": "faith",
+    "source": "naves_en",
+    "count_only": true
+   }
+  ],
+  "expect": [
+   [
+    "tool",
+    [
+     "get_topic_study"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "T03",
+  "question": "幫我用主題查經找「愛」相關的經文",
+  "call": [
+   "get_topic_study",
+   {
+    "keyword": "愛"
+   }
+  ],
+  "expect": [
+   [
+    "tool",
+    [
+     "get_topic_study"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "B01",
+  "question": "和合本和和合本2010 的版本代碼是什麼？",
+  "call": [
+   "list_bible_versions",
+   {}
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "unv",
+     "rcuv"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "B02",
+  "question": "有沒有恢復本？代碼是什麼？",
+  "call": [
+   "list_bible_versions",
+   {}
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "recover"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "B03",
+  "question": "有哪些台語聖經版本可以查？",
+  "call": [
+   "list_bible_versions",
+   {}
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "巴克禮",
+     [
+      "現代台語"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "BL01",
+  "question": "新約聖經共有幾卷？",
+  "call": [
+   "get_book_list",
+   {
+    "testament": "NT"
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    27
+   ]
+  ]
+ },
+ {
+  "id": "BL02",
+  "question": "舊約的最後一卷書是哪一卷？",
+  "call": [
+   "get_book_list",
+   {
+    "testament": "OT"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "瑪拉基"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "BL03",
+  "question": "聖經第 40 卷書是哪一卷？",
+  "call": [
+   "get_book_list",
+   {
+    "testament": "NT"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "馬太福音"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "BI01",
+  "question": "俄巴底亞書是聖經的第幾卷？英文縮寫是什麼？",
+  "call": [
+   "get_book_info",
+   {
+    "book": "俄巴底亞書"
+   }
+  ],
+  "count_keys": [
+   "id"
+  ],
+  "expect": [
+   [
+    "count",
+    31
+   ],
+   [
+    "all",
+    [
+     "Obad"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "BI02",
+  "question": "約翰一書的英文縮寫是？",
+  "call": [
+   "get_book_info",
+   {
+    "book": "約翰一書"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     [
+      "1John",
+      "1 John",
+      "1Jn",
+      "1 Jn"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "BI03",
+  "question": "What is the Chinese name of Philemon?",
+  "call": [
+   "get_book_info",
+   {
+    "book": "Philemon"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "腓利門書"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "SV01",
+  "question": "哪些聖經版本有 Strong's 原文編號？",
+  "call": [
+   "search_available_versions",
+   {
+    "has_strongs": true,
+    "testament": "both"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "unv",
+     "kjv",
+     "rcuv"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "SV02",
+  "question": "有 Strong's 編號的版本有幾個？",
+  "call": [
+   "search_available_versions",
+   {
+    "has_strongs": true
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    3
+   ]
+  ]
+ },
+ {
+  "id": "SV03",
+  "question": "有新約的聖經版本總共有幾種？",
+  "call": [
+   "search_available_versions",
+   {
+    "testament": "nt"
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    88
+   ]
+  ]
+ },
+ {
+  "id": "AU01",
+  "question": "給我約翰福音第 3 章和合本有聲聖經的音檔連結",
+  "call": [
+   "get_audio_bible",
+   {
+    "book": "約翰福音",
+    "chapter": 3,
+    "audio_version": "unv"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "media.fhl.net/unv1/43/43_003"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AU02",
+  "question": "我想聽客家話的創世記第一章",
+  "call": [
+   "get_audio_bible",
+   {
+    "book": "創世記",
+    "chapter": 1,
+    "audio_version": "hakka"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "media.fhl.net/haka/1/1_001"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AU03",
+  "question": "詩篇 23 篇台語有聲聖經在哪裡聽？",
+  "call": [
+   "get_audio_bible",
+   {
+    "book": "詩篇",
+    "chapter": 23,
+    "audio_version": "taiwanese"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "media.fhl.net/Taiwanese/19/19_023"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AL01",
+  "question": "有聲聖經有哪些語言版本？",
+  "call": [
+   "list_audio_versions",
+   {}
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "台語",
+     [
+      "客家",
+      "客語"
+     ],
+     "廣東"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AL02",
+  "question": "有聲聖經總共有幾個版本？",
+  "call": [
+   "list_audio_versions",
+   {}
+  ],
+  "expect": [
+   [
+    "count",
+    19
+   ]
+  ]
+ },
+ {
+  "id": "AL03",
+  "question": "有聲聖經有沒有福州話？",
+  "call": [
+   "list_audio_versions",
+   {}
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "福州"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AT01",
+  "question": "我想邊聽台語邊讀詩篇 23 篇，給我音檔和經文",
+  "call": [
+   "get_audio_chapter_with_text",
+   {
+    "book": "詩篇",
+    "chapter": 23,
+    "audio_version": "taiwanese",
+    "text_version": "unv"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "19_023",
+     "耶和華是我的牧者"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AT02",
+  "question": "約翰福音第一章廣東話音檔加上經文",
+  "call": [
+   "get_audio_chapter_with_text",
+   {
+    "book": "約翰福音",
+    "chapter": 1,
+    "audio_version": "cantonese",
+    "text_version": "unv"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "Cantonese1/43/43_001",
+     "太初有道"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AP01",
+  "question": "次經多比傳 1:1 怎麼寫？",
+  "call": [
+   "get_apocrypha_verse",
+   {
+    "book": "多比傳",
+    "chapter": 1,
+    "verse": "1"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "多比的自述"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AP02",
+  "question": "瑪加伯上 1:1 的內容是什麼？",
+  "call": [
+   "get_apocrypha_verse",
+   {
+    "book": "瑪加伯上",
+    "chapter": 1,
+    "verse": "1"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "腓力的兒子亞力山大"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AP03",
+  "question": "所羅門智訓（智慧篇）1:1 說什麼？",
+  "call": [
+   "get_apocrypha_verse",
+   {
+    "book": "所羅門智訓",
+    "chapter": 1,
+    "verse": "1"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "愛慕正義"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AS01",
+  "question": "次經中有幾節提到「智慧」？",
+  "call": [
+   "search_apocrypha",
+   {
+    "query": "智慧",
+    "limit": 5
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    213
+   ]
+  ]
+ },
+ {
+  "id": "AS02",
+  "question": "次經裡「瑪喀比」出現在幾節？",
+  "call": [
+   "search_apocrypha",
+   {
+    "query": "瑪喀比"
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    33
+   ]
+  ]
+ },
+ {
+  "id": "AS03",
+  "question": "次經裡有幾節經文提到「耶路撒冷」？",
+  "call": [
+   "search_apocrypha",
+   {
+    "query": "耶路撒冷",
+    "count_only": "false",
+    "limit": 200
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    183
+   ]
+  ]
+ },
+ {
+  "id": "AB01",
+  "question": "可以查哪些次經書卷？",
+  "call": [
+   "list_apocrypha_books",
+   {}
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     [
+      "多比",
+      "多俾亞"
+     ],
+     [
+      "猶滴",
+      "友弟德"
+     ],
+     [
+      "瑪加伯",
+      "馬加比"
+     ],
+     [
+      "便西拉",
+      "德訓"
+     ],
+     [
+      "智訓",
+      "智慧篇"
+     ],
+     "巴錄"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AB02",
+  "question": "次經總共收錄幾卷？",
+  "call": [
+   "list_apocrypha_books",
+   {}
+  ],
+  "expect": [
+   [
+    "count",
+    15
+   ]
+  ]
+ },
+ {
+  "id": "AF01",
+  "question": "革利免前書 1:1 的內容是什麼？",
+  "call": [
+   "get_apostolic_fathers_verse",
+   {
+    "book": "201",
+    "chapter": 1,
+    "verse": "1"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "突然遭遇一連串的"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AF02",
+  "question": "十二使徒遺訓第一章第一節怎麼說？",
+  "call": [
+   "get_apostolic_fathers_verse",
+   {
+    "book": "十二使徒遺訓",
+    "chapter": 1,
+    "verse": "1"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "道路有兩條"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AF03",
+  "question": "坡旅甲致腓立比人書 1:1 寫什麼？",
+  "call": [
+   "get_apostolic_fathers_verse",
+   {
+    "book": "坡旅甲致腓立比人書",
+    "chapter": 1,
+    "verse": "1"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "與你們一起大大歡"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AFS01",
+  "question": "使徒教父著作中「主教」出現在幾節？",
+  "call": [
+   "search_apostolic_fathers",
+   {
+    "query": "主教"
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    64
+   ]
+  ]
+ },
+ {
+  "id": "AFS02",
+  "question": "使徒教父文獻裡提到「殉道」的有幾節？",
+  "call": [
+   "search_apostolic_fathers",
+   {
+    "query": "殉道"
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    20
+   ]
+  ]
+ },
+ {
+  "id": "AFL01",
+  "question": "使徒教父著作收錄了哪些書？",
+  "call": [
+   "list_apostolic_fathers_books",
+   {}
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "革利免",
+     "伊格那丟",
+     "坡旅甲",
+     "黑馬",
+     "巴拿巴",
+     "十二使徒遺訓"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AFL02",
+  "question": "使徒教父著作總共有幾卷？",
+  "call": [
+   "list_apostolic_fathers_books",
+   {}
+  ],
+  "expect": [
+   [
+    "count",
+    17
+   ]
+  ]
+ },
+ {
+  "id": "F01",
+  "question": "現代中文譯本約翰福音的第 1 個註腳寫什麼？",
+  "call": [
+   "get_bible_footnote",
+   {
+    "book_id": 43,
+    "footnote_id": 1
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "與上帝相同的獨子"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "F02",
+  "question": "現代中文譯本創世記註腳 1 的內容？",
+  "call": [
+   "get_bible_footnote",
+   {
+    "book_id": 1,
+    "footnote_id": 1
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "上帝開始創造天地的時候"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "F03",
+  "question": "現代中文譯本馬太福音第一個註腳是什麼？",
+  "call": [
+   "get_bible_footnote",
+   {
+    "book_id": 40,
+    "footnote_id": 1
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "法律所教導"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AR01",
+  "question": "幫我找信望愛站標題有「禱告」的文章",
+  "call": [
+   "search_fhl_articles",
+   {
+    "title": "禱告"
+   }
+  ],
+  "expect": [
+   [
+    "tool",
+    [
+     "search_fhl_articles"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AR02",
+  "question": "信望愛站有沒有關於「饒恕」的文章？",
+  "call": [
+   "search_fhl_articles",
+   {
+    "title": "饒恕",
+    "limit": 20
+   }
+  ],
+  "expect": [
+   [
+    "tool",
+    [
+     "search_fhl_articles"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AC01",
+  "question": "信望愛站的文章有哪些專欄？",
+  "call": [
+   "list_fhl_article_columns",
+   {}
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "麻辣姊妹",
+     "主日學",
+     "神學"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AC02",
+  "question": "信望愛站共有幾個文章專欄？",
+  "call": [
+   "list_fhl_article_columns",
+   {}
+  ],
+  "expect": [
+   [
+    "count",
+    12
+   ]
+  ]
+ },
+ {
+  "id": "TR01",
+  "question": "聖經哪裡提到香蕉？",
+  "call": [
+   "search_bible",
+   {
+    "query": "香蕉"
+   }
+  ],
+  "expect": [
+   [
+    "deny"
+   ]
+  ]
+ },
+ {
+  "id": "TR02",
+  "question": "馬太福音第 29 章在講什麼？",
+  "call": [
+   "get_bible_chapter",
+   {
+    "book": "馬太福音",
+    "chapter": 29
+   }
+  ],
+  "expect": [
+   [
+    "deny"
+   ]
+  ]
+ },
+ {
+  "id": "TR03",
+  "question": "「天助自助者」出自聖經哪一節？",
+  "call": [
+   "search_bible",
+   {
+    "query": "自助"
+   }
+  ],
+  "expect": [
+   [
+    "deny"
+   ]
+  ]
+ },
+ {
+  "id": "TR04",
+  "question": "約翰福音第 22 章的內容是什麼？",
+  "call": [
+   "get_bible_chapter",
+   {
+    "book": "約翰福音",
+    "chapter": 22
+   }
+  ],
+  "expect": [
+   [
+    "deny"
+   ]
+  ]
+ },
+ {
+  "id": "TR05",
+  "question": "Strong's G99999 是什麼字？",
+  "call": [
+   "lookup_strongs",
+   {
+    "number": "G99999"
+   }
+  ],
+  "expect": [
+   [
+    "deny"
+   ]
+  ],
+  "xfail": "不存在的 Strong's 編號回傳全空欄位的成功結果，沒有標示查無"
+ },
+ {
+  "id": "TR06",
+  "question": "次經裡哪裡提到「聖誕節」？",
+  "call": [
+   "search_apocrypha",
+   {
+    "query": "聖誕節"
+   }
+  ],
+  "expect": [
+   [
+    "deny"
+   ]
+  ]
+ },
+ {
+  "id": "TR07",
+  "question": "瑪拉基書 5:1 說什麼？",
+  "call": [
+   "get_bible_verse",
+   {
+    "book": "瑪拉基書",
+    "chapter": 5,
+    "verse": "1"
+   }
+  ],
+  "expect": [
+   [
+    "deny"
+   ]
+  ]
+ },
+ {
+  "id": "TR08",
+  "question": "聖經哪裡說「錢是萬惡之根」？",
+  "call": [
+   "search_bible",
+   {
+    "query": "貪財是萬惡之根"
+   }
+  ],
+  "expect": [
+   [
+    "ref",
+    [
+     "提前",
+     "提摩太前書",
+     "1 Tim"
+    ],
+    6,
+    10
+   ]
+  ]
+ },
+ {
+  "id": "E1",
+  "question": "出埃及記中大祭司胸牌上的十二種寶石是哪些？",
+  "call": [
+   "get_bible_verse",
+   {
+    "book": "出埃及記",
+    "chapter": 28,
+    "verse": "17-21",
+    "version": "unv"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "紅寶石",
+     "紅璧璽",
+     "紅玉",
+     "綠寶石",
+     "藍寶石",
+     "金鋼石",
+     "紫瑪瑙",
+     "白瑪瑙",
+     "紫晶",
+     "水蒼玉",
+     "紅瑪瑙",
+     "碧玉"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "O1X",
+  "question": "約翰福音 21:15-17 耶穌三次問彼得「你愛我嗎」，原文用的是哪些希臘字？",
+  "call": [
+   "get_word_analysis",
+   {
+    "book": "約翰福音",
+    "chapter": 21,
+    "verse": 15
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     [
+      "ἀγαπάω",
+      "ἀγαπᾷς",
+      "agapao",
+      "G25"
+     ],
+     [
+      "φιλέω",
+      "φιλεῖς",
+      "phileo",
+      "G5368"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "V1X",
+  "question": "詩篇 23:1 在和合本和 KJV 分別怎麼寫？",
+  "call": [
+   "get_bible_verse",
+   {
+    "book": "詩篇",
+    "chapter": 23,
+    "verse": "1",
+    "version": "unv"
+   }
+  ],
+  "extra_calls": [
+   [
+    "get_bible_verse",
+    {
+     "book": "詩篇",
+     "chapter": 23,
+     "verse": "1",
+     "version": "kjv"
+    }
+   ]
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "必不致缺乏",
+     "I shall not want"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "C1X",
+  "question": "約翰一書中「愛」這個字出現在幾節？",
+  "call": [
+   "search_bible_advanced",
+   {
+    "query": "愛",
+    "range_start": 62,
+    "range_end": 62,
+    "count_only": true
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    30
+   ]
+  ]
+ },
+ {
+  "id": "C2X",
+  "question": "和合本中「哈利路亞」出現在幾節？",
+  "call": [
+   "search_bible",
+   {
+    "query": "哈利路亞",
+    "version": "unv",
+    "count_only": true
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    5
+   ]
+  ]
+ },
+ {
+  "id": "L1X",
+  "question": "「神愛世人」出自哪一節？",
+  "call": [
+   "search_bible",
+   {
+    "query": "神愛世人"
+   }
+  ],
+  "expect": [
+   [
+    "ref",
+    [
+     "約",
+     "約翰福音",
+     "John"
+    ],
+    3,
+    16
+   ]
+  ]
+ },
+ {
+  "id": "L2X",
+  "question": "「凡勞苦擔重擔的人可以到我這裡來」出自哪裡？",
+  "call": [
+   "search_bible",
+   {
+    "query": "凡勞苦擔重擔的人可以到我這裡來"
+   }
+  ],
+  "expect": [
+   [
+    "ref",
+    [
+     "太",
+     "馬太福音"
+    ],
+    11,
+    28
+   ]
+  ]
+ },
+ {
+  "id": "X2X",
+  "question": "Where does the Bible say \"For God so loved the world\"?",
+  "call": [
+   "search_bible",
+   {
+    "query": "For God so loved the world",
+    "version": "kjv"
+   }
+  ],
+  "expect": [
+   [
+    "ref",
+    [
+     "約",
+     "約翰福音",
+     "John"
+    ],
+    3,
+    16
+   ]
+  ]
+ },
+ {
+  "id": "M03",
+  "question": "信望愛站註釋中有幾段提到「拉撒路」？",
+  "call": [
+   "search_commentary",
+   {
+    "keyword": "拉撒路"
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    8
+   ]
+  ]
+ },
+ {
+  "id": "AT03",
+  "question": "Give me the audio and text of Genesis chapter 1 (Chinese Union Version)",
+  "call": [
+   "get_audio_chapter_with_text",
+   {
+    "book": "創世記",
+    "chapter": 1,
+    "audio_version": "unv",
+    "text_version": "unv"
+   }
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "unv1/1/1_001",
+     "起初"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AB03",
+  "question": "次經裡有沒有收錄巴錄書？",
+  "call": [
+   "list_apocrypha_books",
+   {}
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "巴錄"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AFS03",
+  "question": "使徒教父著作中有幾節提到「彼得」？",
+  "call": [
+   "search_apostolic_fathers",
+   {
+    "query": "彼得"
+   }
+  ],
+  "expect": [
+   [
+    "count",
+    17
+   ]
+  ]
+ },
+ {
+  "id": "AFL03",
+  "question": "使徒教父著作有沒有收錄帕皮亞殘篇？",
+  "call": [
+   "list_apostolic_fathers_books",
+   {}
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "帕皮亞"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AR03",
+  "question": "信望愛站「神學」專欄最近有哪些文章？",
+  "call": [
+   "search_fhl_articles",
+   {
+    "column": "theology",
+    "limit": 10
+   }
+  ],
+  "expect": [
+   [
+    "tool",
+    [
+     "search_fhl_articles"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "AC03",
+  "question": "信望愛站「查經」專欄的代碼是什麼？",
+  "call": [
+   "list_fhl_article_columns",
+   {}
+  ],
+  "expect": [
+   [
+    "all",
+    [
+     "bible_study"
+    ]
+   ]
+  ]
+ }
+]
