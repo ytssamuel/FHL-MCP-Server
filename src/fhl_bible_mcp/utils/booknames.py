@@ -4,7 +4,7 @@
 提供聖經書卷的中英文名稱轉換、書卷編號查詢、繁簡轉換、容錯查找等功能。
 """
 
-from typing import Dict, Optional, Tuple, List
+from typing import Any, Dict, Optional, Tuple, List
 import re
 
 
@@ -78,28 +78,40 @@ BIBLE_BOOKS = [
     (64, "3John", "3 John", "約參", "約翰三書"),
     (65, "Jude", "Jude", "猶", "猶大書"),
     (66, "Rev", "Revelation", "啟", "啟示錄"),
-    # 次經 Apocrypha (101-115)
-    (101, "Tob", "Tobit", "多", "多俾亞傳"),
-    (102, "Jdt", "Judith", "友", "友弟德傳"),
-    (103, "1Macc", "1 Maccabees", "加上", "瑪加伯上"),
-    (104, "2Macc", "2 Maccabees", "加下", "瑪加伯下"),
-    (105, "Wis", "Wisdom", "智", "智慧篇"),
-    (106, "Sir", "Sirach", "德", "德訓篇"),
-    (107, "Bar", "Baruch", "巴", "巴錄書"),
-    (108, "EpJer", "Letter of Jeremiah", "耶信", "耶利米書信"),
-    (109, "PrAzar", "Prayer of Azariah", "但禱", "但以理補篇-亞薩利雅禱詞"),
-    (110, "Sus", "Susanna", "但蘇", "但以理補篇-蘇撒納"),
-    (111, "Bel", "Bel and the Dragon", "但龍", "但以理補篇-彼勒與大龍"),
-    (112, "AddEsth", "Additions to Esther", "斯補", "以斯帖補篇"),
-    # 使徒教父 Apostolic Fathers (201-217)
-    (201, "1Clem", "1 Clement", "革", "革利免前書"),
-    (202, "2Clem", "2 Clement", "革後", "革利免後書"),
-    (203, "Ign", "Ignatius", "伊格", "伊格那丟書信"),
-    (204, "Pol", "Polycarp", "坡", "坡旅甲書信"),
-    (205, "Herm", "Shepherd of Hermas", "黑馬", "黑馬牧人書"),
-    (206, "Barn", "Barnabas", "巴拿", "巴拿巴書"),
-    (207, "Did", "Didache", "十訓", "十二使徒遺訓"),
-    (216, "Pap", "Papias Fragments", "帕皮", "帕皮亞殘篇"),
+    # 次經 Apocrypha (101-115)：編號與書名依 FHL qsub.php 實際回傳
+    (101, "1Mc", "1 Maccabees", "馬一", "瑪加伯上"),
+    (102, "2Mc", "2 Maccabees", "馬二", "瑪加伯下"),
+    (103, "Tb", "Tobit", "比", "多比傳"),
+    (104, "Jth", "Judith", "滴", "猶滴傳"),
+    (105, "Sir", "Sirach", "便", "便西拉智訓"),
+    (106, "Ws", "Wisdom of Solomon", "所", "所羅門智訓"),
+    (107, "1Es", "1 Esdras", "拉上", "以斯拉上"),
+    (108, "2Es", "2 Esdras", "拉下", "以斯拉下"),
+    (109, "Bar", "Baruch", "巴", "巴錄書"),
+    (110, "EpJer", "Letter of Jeremiah", "耶信", "耶利米書信"),
+    (111, "PrM", "Prayer of Manasseh", "禱", "瑪拿西禱詞"),
+    (112, "STHC", "Song of the Three Holy Children", "童", "三童歌"),
+    (113, "Sus", "Susanna", "蘇", "蘇撒拿傳"),
+    (114, "Bel", "Bel and the Dragon", "勒", "比勒與大龍"),
+    (115, "Re", "Rest of Esther", "斯補", "以斯帖補篇"),
+    # 使徒教父 Apostolic Fathers (201-217)：編號與書名依 FHL qaf.php 實際回傳
+    (201, "1Clem", "1 Clement", "革一", "革利免前書"),
+    (202, "2Clem", "2 Clement", "革二", "革利免後書"),
+    (203, "IgnEph", "Ignatius to the Ephesians", "伊弗", "伊格那丟致以弗所人書"),
+    (204, "IgnMag", "Ignatius to the Magnesians", "伊馬", "伊格那丟致馬內夏人書"),
+    (205, "IgnTrall", "Ignatius to the Trallians", "伊他", "伊格那丟致他拉勒人書"),
+    (206, "IgnRom", "Ignatius to the Romans", "伊羅", "伊格那丟致羅馬人書"),
+    (207, "IgnPhld", "Ignatius to the Philadelphians", "伊非", "伊格那丟致非拉鐵非人書"),
+    (208, "IgnSmyrn", "Ignatius to the Smyrnaeans", "伊士", "伊格那丟致士每拿人書"),
+    (209, "IgnPol", "Ignatius to Polycarp", "伊坡", "伊格那丟致坡旅甲書"),
+    (210, "PolPhil", "Polycarp to the Philippians", "坡腓", "坡旅甲致腓立比人書"),
+    (211, "MartPol", "Martyrdom of Polycarp", "坡殉", "坡旅甲殉道記"),
+    (212, "Did", "Didache", "十二", "十二使徒遺訓"),
+    (213, "Barn", "Barnabas", "巴拿", "巴拿巴書信"),
+    (214, "Herm", "Shepherd of Hermas", "黑馬", "黑馬牧人書"),
+    (215, "Diogn", "Epistle to Diognetus", "丟", "致丟格那妥書"),
+    (216, "Pap", "Fragments of Papias", "帕", "帕皮亞殘篇"),
+    (217, "TradElders", "Traditions of the Elders", "長老", "眾長老的傳統"),
 ]
 
 # 繁簡體對照表
@@ -299,6 +311,22 @@ BOOK_ALIASES = {
     "rev": "啟", "revelation": "啟",
 }
 
+# 次經、使徒教父的其他常見譯名
+DEUTERO_ALIASES = {
+    "瑪加伯上書": 101, "馬加比一書": 101, "馬加比傳上": 101, "1 Macc": 101, "1Macc": 101,
+    "瑪加伯下書": 102, "馬加比二書": 102, "馬加比傳下": 102, "2 Macc": 102, "2Macc": 102,
+    "多俾亞傳": 103, "多比書": 103, "Tob": 103,
+    "友弟德傳": 104, "猶滴書": 104, "Jdt": 104,
+    "德訓篇": 105, "便西拉": 105, "Ecclesiasticus": 105, "Ben Sira": 105,
+    "智慧篇": 106, "所羅門智慧書": 106, "Wisdom": 106, "Wis": 106,
+    "以斯拉一書": 107, "以斯拉續篇上": 107, "以斯拉二書": 108, "以斯拉續篇下": 108,
+    "巴錄": 109, "巴路克": 109, "耶肋米亞書信": 110, "瑪拿西禱言": 111, "瑪拿西的禱告": 111,
+    "三童歌": 112, "亞薩利雅禱詞": 112, "蘇撒拿": 113, "蘇珊納傳": 113, "彼勒與大龍": 114, "以斯帖補遺": 115,
+    "革利免一書": 201, "革利免二書": 202, "十二使徒遺訓": 212, "使徒遺訓": 212, "巴拿巴書": 213,
+    "黑馬牧人書": 214, "丟格那妥書": 215, "帕皮亞": 216, "衆長老的傳統": 217,
+    "1 Clem": 201, "2 Clem": 202, "Didache": 212, "Hermas": 214, "Papias": 216,
+}
+
 # 建立各種索引以加速查詢
 _book_id_to_info: Dict[int, Tuple[str, str, str, str]] = {}
 _eng_short_to_info: Dict[str, Tuple[int, str, str, str]] = {}
@@ -313,6 +341,21 @@ for book_id, eng_short, eng_full, chi_short, chi_full in BIBLE_BOOKS:
     _eng_full_to_info[eng_full.lower()] = (book_id, eng_short, chi_short, chi_full)
     _chi_short_to_info[chi_short] = (book_id, eng_short, eng_full, chi_full)
     _chi_full_to_info[chi_full] = (book_id, eng_short, eng_full, chi_short)
+
+
+def deutero_book_table(lo: int, hi: int) -> Dict[str, Dict[str, Any]]:
+    """名稱 -> {id, name_zh, name_en}，給次經 / 使徒教父工具用（單一來源：BOOKS）。"""
+    table: Dict[str, Dict[str, Any]] = {}
+    for bid, es, ef, cs, cf in BIBLE_BOOKS:
+        if lo <= bid <= hi:
+            info = {"id": bid, "name_zh": cf, "name_en": ef}
+            for n in (cf, cs, ef, es):
+                table.setdefault(n, info)
+    for n, bid in DEUTERO_ALIASES.items():
+        if lo <= bid <= hi:
+            info = next(v for v in table.values() if v["id"] == bid)
+            table.setdefault(n, info)
+    return table
 
 
 class BookNameConverter:
@@ -360,6 +403,10 @@ class BookNameConverter:
         # 嘗試中文全名
         if name in _chi_full_to_info:
             return _chi_full_to_info[name][0]
+
+        # 次經、使徒教父的其他譯名
+        if name in DEUTERO_ALIASES:
+            return DEUTERO_ALIASES[name]
 
         return None
 

@@ -845,6 +845,7 @@ class FHLAPIEndpoints(FHLAPIClient):
         query: str,
         limit: int | None = None,
         offset: int = 0,
+        count_only: bool = False,
     ) -> dict[str, Any]:
         """
         Search for keywords in Apocrypha (次經).
@@ -877,6 +878,7 @@ class FHLAPIEndpoints(FHLAPIClient):
         params: dict[str, Any] = {
             "q": query,
             "offset": offset,
+            "count_only": 1 if count_only else 0,
         }
         
         if limit is not None:
@@ -984,6 +986,7 @@ class FHLAPIEndpoints(FHLAPIClient):
         query: str,
         limit: int | None = None,
         offset: int = 0,
+        count_only: bool = False,
     ) -> dict[str, Any]:
         """
         Search for keywords in Apostolic Fathers (使徒教父).
@@ -1016,6 +1019,7 @@ class FHLAPIEndpoints(FHLAPIClient):
         params: dict[str, Any] = {
             "q": query,
             "offset": offset,
+            "count_only": 1 if count_only else 0,
         }
         
         if limit is not None:
