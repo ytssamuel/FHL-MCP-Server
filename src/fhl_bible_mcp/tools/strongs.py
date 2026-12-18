@@ -7,7 +7,7 @@
 from typing import Optional, Dict, Any, List, Union
 from ..api.endpoints import FHLAPIEndpoints
 from ..utils.booknames import BookNameConverter
-from ..utils.errors import InvalidParameterError
+from ..utils.errors import BookNotFoundError, InvalidParameterError
 
 
 def _parse_strongs_input(
@@ -136,9 +136,13 @@ async def get_word_analysis(
         InvalidParameterError: 參數錯誤
     """
     # 轉換書卷名稱為英文縮寫（API 需要）
-    eng_short = BookNameConverter.get_english_short(book)
+    # 先直接對照，再用別名表（簡體、「約翰」、英文單數等）
+    normalized = BookNameConverter.normalize_book_name(book)
+    eng_short = BookNameConverter.get_english_short(book) or (
+        BookNameConverter.get_english_short(normalized) if normalized else None
+    )
     if not eng_short:
-        raise InvalidParameterError(f"找不到書卷: {book}")
+        raise BookNotFoundError(book)
 
     # 呼叫 API
     async with FHLAPIEndpoints() as api:

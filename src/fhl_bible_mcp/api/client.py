@@ -196,6 +196,10 @@ class FHLAPIClient:
         except APIResponseError:
             # Re-raise API errors without retry
             raise
+
+        except DataParseError:
+            # Keep raw_data so callers can tell what FHL actually returned
+            raise
         
         except Exception as e:
             logger.error(f"Unexpected error in API request: {str(e)}")

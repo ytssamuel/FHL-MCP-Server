@@ -320,6 +320,7 @@ class FHLAPIEndpoints(FHLAPIClient):
         range_end: int | None = None,
         count_only: bool = False,
         index_only: bool = False,
+        use_simplified: bool = False,
     ) -> dict[str, Any]:
         """
         Search for keywords or Strong's numbers in the Bible.
@@ -337,6 +338,9 @@ class FHLAPIEndpoints(FHLAPIClient):
             range_end: Ending book number (1-66) if scope="range"
             count_only: Return only the count
             index_only: Return only book index without content
+            use_simplified: Send gb=1. se.php then matches a Simplified-Chinese
+                query and returns Simplified text; with gb=0 only Traditional
+                queries match.
         
         Returns:
             Dictionary with:
@@ -356,6 +360,8 @@ class FHLAPIEndpoints(FHLAPIClient):
             "keyword": "0",
             "greek_number": "1",
             "hebrew_number": "2",
+            "greek": "1",
+            "hebrew": "2",
         }
         
         if search_type not in search_type_map:
@@ -381,6 +387,7 @@ class FHLAPIEndpoints(FHLAPIClient):
             "offset": offset,
             "count_only": 1 if count_only else 0,
             "index_only": 1 if index_only else 0,
+            "gb": 1 if use_simplified else 0,
         }
         
         if limit is not None:

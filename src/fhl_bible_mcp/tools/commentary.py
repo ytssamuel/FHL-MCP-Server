@@ -7,7 +7,7 @@
 from typing import Optional, Dict, Any, List
 from ..api.endpoints import FHLAPIEndpoints
 from ..utils.booknames import BookNameConverter
-from ..utils.errors import InvalidParameterError
+from ..utils.errors import BookNotFoundError, InvalidParameterError
 
 
 async def get_commentary(
@@ -36,7 +36,7 @@ async def get_commentary(
     # 轉換書卷名稱為英文縮寫
     eng_short = BookNameConverter.get_english_short(book)
     if not eng_short:
-        raise InvalidParameterError(f"找不到書卷: {book}")
+        raise BookNotFoundError(book)
 
     # 呼叫 API
     async with FHLAPIEndpoints() as api:

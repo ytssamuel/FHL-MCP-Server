@@ -7,7 +7,7 @@
 from typing import Optional, Dict, Any, List
 from ..api.endpoints import FHLAPIEndpoints
 from ..utils.booknames import BookNameConverter
-from ..utils.errors import BookNotFoundError, InvalidParameterError
+from ..utils.errors import BookNotFoundError, InvalidParameterError, VersionNotFoundError
 
 
 async def get_bible_verse(
@@ -36,7 +36,8 @@ async def get_bible_verse(
         InvalidParameterError: 參數錯誤（如找不到書卷）
     """
     # 轉換書卷名稱為中文縮寫（API 需要）
-    chi_short = BookNameConverter.get_chinese_short(book)
+    # 先直接對照，再用別名表（簡體、英文單複數等）
+    chi_short = BookNameConverter.get_chinese_short(book) or BookNameConverter.normalize_book_name(book)
     if not chi_short:
         raise BookNotFoundError(book)
 
@@ -49,6 +50,9 @@ async def get_bible_verse(
             version=version,
             include_strong=include_strong,
         )
+
+    if "record" not in response:
+        raise VersionNotFoundError(version)
 
     # 格式化回應
     verses = []
@@ -149,7 +153,12 @@ async def query_verse_citation(
     match = re.match(pattern, citation.strip())
 
     if not match:
-        raise InvalidParameterError("citation", citation, "無效的經文引用格式")
+        raise InvalidParameterError(
+            "citation",
+            citation,
+            "無效的經文引用格式，應為「書卷 章:節」，例如「約 3:16」或「John 3:16」。"
+            "要用經文內容找出處，請改用 search_bible 搜尋其中一段文字。",
+        )
 
     book_name, chapter, verses = match.groups()
 
