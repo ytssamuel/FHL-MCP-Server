@@ -285,7 +285,7 @@ class FHLBibleServer:
                 # Commentary Tools
                 Tool(
                     name="get_commentary",
-                    description="取得某一節經文的註釋書解釋（例如信望愛站的註釋）。使用者問「某節經文的註釋、解經怎麼說」時用這個工具；search_fhl_articles 搜的是站上文章，不是註釋。",
+                    description="取得某一節經文的註釋書解釋（例如信望愛站的註釋，或牧師講道）。使用者問「某節經文的註釋、解經怎麼說」時用這個工具；search_fhl_articles 搜的是站上文章，不是註釋。",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -300,7 +300,7 @@ class FHLBibleServer:
                 ),
                 Tool(
                     name="list_commentaries",
-                    description="列出所有可用的註釋書。",
+                    description="列出所有可用的註釋來源（id 與名稱），包含註釋書與逐節講道集。回傳的 id 可作為 get_commentary、search_commentary 的 commentary_id。",
                     inputSchema={
                         "type": "object",
                         "properties": {

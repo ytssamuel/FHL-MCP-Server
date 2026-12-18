@@ -29,3 +29,12 @@ def test_lowercase_testament_passes_schema():
 def test_get_book_list_lowercase_filters():
     nt = asyncio.run(get_book_list("nt")) if asyncio.iscoroutinefunction(get_book_list) else get_book_list("nt")
     assert nt["total_count"] == 27
+
+
+def test_list_commentaries_description_mentions_sermons():
+    srv = FHLBibleServer()
+    handler = srv.server.request_handlers[ListToolsRequest]
+    res = asyncio.run(handler(ListToolsRequest(method="tools/list")))
+    desc = {t.name: t.description for t in res.root.tools}
+    for name in ("list_commentaries", "get_commentary"):
+        assert "講道" in desc[name], name
