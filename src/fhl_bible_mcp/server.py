@@ -252,7 +252,7 @@ class FHLBibleServer:
                             },
                             "testament": {
                                 "type": "string",
-                                "enum": ["OT", "NT"],
+                                "enum": ["OT", "NT", "ot", "nt"],
                                 "description": "約別（OT=舊約, NT=新約）。當 number 包含 G/H 前綴時可省略。"
                             },
                             "use_simplified": {"type": "boolean", "description": "是否使用簡體中文"}
@@ -272,7 +272,7 @@ class FHLBibleServer:
                             },
                             "testament": {
                                 "type": "string",
-                                "enum": ["OT", "NT"],
+                                "enum": ["OT", "NT", "ot", "nt"],
                                 "description": "約別（OT=舊約, NT=新約）。當 number 包含 G/H 前綴時可省略。"
                             },
                             "limit": {"type": "integer", "description": "最多返回筆數"},
@@ -359,7 +359,7 @@ class FHLBibleServer:
                         "properties": {
                             "testament": {
                                 "type": "string",
-                                "enum": ["OT", "NT"],
+                                "enum": ["OT", "NT", "ot", "nt"],
                                 "description": "約別篩選（OT=舊約, NT=新約，不指定則返回全部）"
                             }
                         }
@@ -383,7 +383,7 @@ class FHLBibleServer:
                         "type": "object",
                         "properties": {
                             "has_strongs": {"type": "boolean", "description": "是否包含 Strong's Number"},
-                            "testament": {"type": "string", "enum": ["OT", "NT", "both"]},
+                            "testament": {"type": "string", "enum": ["OT", "NT", "both", "ot", "nt"]},
                             "use_simplified": {"type": "boolean", "description": "是否使用簡體中文"}
                         }
                     }
