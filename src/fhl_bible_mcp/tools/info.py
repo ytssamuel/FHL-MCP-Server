@@ -7,6 +7,7 @@
 from typing import Optional, Dict, Any, List
 from ..api.endpoints import FHLAPIEndpoints
 from ..utils.booknames import BookNameConverter
+from ..utils.errors import BookNotFoundError
 
 
 async def list_bible_versions(
@@ -114,7 +115,7 @@ async def get_book_info(
     book_id = BookNameConverter.get_book_id(book)
     if not book_id:
         from ..utils.errors import InvalidParameterError
-        raise InvalidParameterError(f"找不到書卷: {book}")
+        raise BookNotFoundError(book)
 
     eng_short = BookNameConverter.get_english_short(book)
     eng_full = BookNameConverter.get_english_full(book)

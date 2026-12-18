@@ -7,7 +7,7 @@
 from typing import Optional, Dict, Any, List
 from ..api.endpoints import FHLAPIEndpoints
 from ..utils.booknames import BookNameConverter
-from ..utils.errors import InvalidParameterError
+from ..utils.errors import BookNotFoundError, InvalidParameterError
 
 
 # 有聲聖經版本對照
@@ -69,7 +69,7 @@ async def get_audio_bible(
     # 取得書卷編號
     book_id = BookNameConverter.get_book_id(book)
     if not book_id:
-        raise InvalidParameterError(f"找不到書卷: {book}")
+        raise BookNotFoundError(book)
 
     version_id = AUDIO_VERSIONS[audio_version]["id"]
 

@@ -264,3 +264,17 @@ def test_book_id_accepts_aliases():
     assert _book_id("启") == 66
     assert _book_id("Gen") == 1
     assert _book_id("不存在") is None
+
+
+@pytest.mark.asyncio
+async def test_advanced_response_names_the_books_searched():
+    """回應要寫出實際搜尋的書卷名稱，模型才看得出 range_end=63 多查了約翰二書"""
+    fake = FakeFHLSearch(total=35)
+    with patched(fake):
+        result = await search_bible_advanced(query="愛", range_start=62, range_end=63, count_only=True)
+
+    assert result["range"]["books"] == "約翰一書 至 約翰二書"
+    fake = FakeFHLSearch(total=30)
+    with patched(fake):
+        result = await search_bible_advanced(query="愛", range_start="約一", range_end="約一", count_only=True)
+    assert result["range"]["books"] == "約翰一書"

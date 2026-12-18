@@ -214,7 +214,7 @@ class FHLBibleServer:
                             "query": {"type": "string", "description": "搜尋內容。關鍵字是子字串比對（例如「石榴」也會比對到「番石榴」）；中文版本用中文關鍵字，英文版本（kjv 等）用英文關鍵字。原文編號搜尋時填編號數字。"},
                             "search_type": {"type": "string", "enum": ["keyword", "greek_number", "hebrew_number"], "description": "搜尋類型：keyword(關鍵字)/greek_number(希臘文編號)/hebrew_number(希伯來文編號)"},
                             "range_start": {"type": "integer", "description": "起始書卷編號 (1-66)，例：1 創世記、40 馬太福音、62 約翰一書"},
-                            "range_end": {"type": "integer", "description": "結束書卷編號 (1-66)"},
+                            "range_end": {"type": "integer", "description": "結束書卷編號 (1-66)，包含這一卷；只查一卷時和 range_start 填同一個編號"},
                             "version": {"type": "string", "description": "聖經版本代碼，預設 unv（和合本）。例：unv 和合本、rcuv 和合本2010、kjv、web。完整清單見 list_bible_versions。不要填中文名稱。"},
                             "limit": {"type": "integer", "description": "最多返回筆數"},
                             "offset": {"type": "integer", "description": "跳過筆數"},

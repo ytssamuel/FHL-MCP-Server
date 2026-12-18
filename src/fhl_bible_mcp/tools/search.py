@@ -7,7 +7,7 @@
 from typing import Optional, Dict, Any, List
 from ..api.endpoints import FHLAPIEndpoints
 from ..utils.booknames import BookNameConverter
-from ..utils.errors import InvalidParameterError
+from ..utils.errors import DataParseError, InvalidParameterError, VersionNotFoundError
 
 
 async def _count_matches(api: FHLAPIEndpoints, **search_kwargs: Any) -> int:
@@ -120,6 +120,16 @@ async def _run_search(
     return out
 
 
+async def _search_or_version_error(api, search_kwargs, limit, offset, count_only):
+    """版本代碼錯時 FHL 回 XML（Fail:xxx not found），轉成清楚的版本錯誤。"""
+    try:
+        return await _run_search(api, search_kwargs, limit, offset, count_only)
+    except DataParseError as e:
+        if "Fail" in str(e.raw_data or ""):
+            raise VersionNotFoundError(search_kwargs["version"]) from e
+        raise
+
+
 def _response(out: Dict[str, Any], base: Dict[str, Any], count_only: bool,
               limit: int, offset: int) -> Dict[str, Any]:
     resp = {"total_count": out["total"], **base}
@@ -186,7 +196,7 @@ async def search_bible(
         use_simplified=use_simplified,
     )
     async with FHLAPIEndpoints() as api:
-        out = await _run_search(api, search_kwargs, limit, offset, count_only)
+        out = await _search_or_version_error(api, search_kwargs, limit, offset, count_only)
 
     base = {"query": query, "search_type": search_type, "scope": scope}
     return _response(out, base, count_only, limit, offset)
@@ -267,8 +277,11 @@ async def search_bible_advanced(
         use_simplified=use_simplified,
     )
     async with FHLAPIEndpoints() as api:
-        out = await _run_search(api, search_kwargs, limit, offset, count_only)
+        out = await _search_or_version_error(api, search_kwargs, limit, offset, count_only)
 
+    first = BookNameConverter.get_chinese_full(str(start_id))
+    last = BookNameConverter.get_chinese_full(str(end_id))
+    books = first if start_id == end_id else f"{first} 至 {last}"
     base = {"query": query, "search_type": search_type,
-            "range": {"start": range_start, "end": range_end}}
+            "range": {"start": range_start, "end": range_end, "books": books}}
     return _response(out, base, count_only, limit, offset)

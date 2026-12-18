@@ -139,6 +139,6 @@ class VersionNotFoundError(InvalidParameterError):
         super().__init__(
             parameter="version",
             value=version_code,
-            reason="Version not found. Use list_bible_versions() to see available versions.",
+            reason="無效的版本代碼。常用版本代碼：unv 和合本、rcuv 和合本2010、kjv、web；完整清單請用 list_bible_versions。",
         )
         self.version_code = version_code
