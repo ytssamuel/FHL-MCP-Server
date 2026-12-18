@@ -327,6 +327,18 @@ DEUTERO_ALIASES = {
     "1 Clem": 201, "2 Clem": 202, "Didache": 212, "Hermas": 214, "Papias": 216,
 }
 
+# 舊版次經／使徒教父表使用的簡寫與英文代碼（天主教譯名的單字簡寫等）。
+# 「多」「巴」「坡」等在一般書卷查詢會和正典書卷衝突，所以只在次經／使徒教父的查詢中使用，
+# 依書名對到 FHL 的正確編號，讓舊的呼叫方式繼續可用。
+DEUTERO_SHORT_ALIASES = {
+    "多": 103, "友": 104, "加上": 101, "加下": 102, "智": 106, "德": 105,
+    "巴": 109, "耶信": 110, "但禱": 112, "但蘇": 113, "但龍": 114, "斯補": 115,
+    "Tob": 103, "Jdt": 104, "1Macc": 101, "2Macc": 102, "Wis": 106, "Sir": 105,
+    "Bar": 109, "EpJer": 110, "PrAzar": 112, "Sus": 113, "Bel": 114, "AddEsth": 115,
+    "革": 201, "革後": 202, "伊格": 203, "坡": 210, "黑馬": 214, "巴拿": 213, "十訓": 212, "帕皮": 216,
+    "1Clem": 201, "2Clem": 202, "Ign": 203, "Pol": 210, "Herm": 214, "Barn": 213, "Did": 212, "Pap": 216,
+}
+
 # 建立各種索引以加速查詢
 _book_id_to_info: Dict[int, Tuple[str, str, str, str]] = {}
 _eng_short_to_info: Dict[str, Tuple[int, str, str, str]] = {}
@@ -351,11 +363,25 @@ def deutero_book_table(lo: int, hi: int) -> Dict[str, Dict[str, Any]]:
             info = {"id": bid, "name_zh": cf, "name_en": ef}
             for n in (cf, cs, ef, es):
                 table.setdefault(n, info)
-    for n, bid in DEUTERO_ALIASES.items():
+    for n, bid in {**DEUTERO_ALIASES, **DEUTERO_SHORT_ALIASES}.items():
         if lo <= bid <= hi:
             info = next(v for v in table.values() if v["id"] == bid)
             table.setdefault(n, info)
     return table
+
+
+def get_deutero_book_id(name: str, lo: int, hi: int) -> Optional[int]:
+    """在次經（101-115）或使徒教父（201-217）範圍內解析書名，包含舊版簡寫；找不到回傳 None。"""
+    name = str(name).strip()
+    if name.isdigit():
+        bid = int(name)
+        return bid if lo <= bid <= hi else None
+    table = deutero_book_table(lo, hi)
+    info = table.get(name) or next((v for k, v in table.items() if k.lower() == name.lower()), None)
+    if info:
+        return info["id"]
+    bid = BookNameConverter.get_book_id(name)
+    return bid if bid and lo <= bid <= hi else None
 
 
 class BookNameConverter:

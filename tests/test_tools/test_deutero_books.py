@@ -106,3 +106,41 @@ async def test_search_apostolic_fathers_total_not_capped_by_limit():
     out = await apostolic_fathers.handle_search_apostolic_fathers(CappingSearchAPI(64), {"query": "主教", "limit": 5})
     data = json.loads(out[0]["text"].strip("`json\n"))
     assert data["total_count"] == 64 and data["returned_count"] == 5
+
+
+# 舊版用的簡寫（多、友、智、德、革…）在次經／使徒教父的查詢裡要繼續可用，
+# 而且要對到正確的書；但一般書卷查詢的「多」仍然是提多書。
+OLD_SHORT_CODES = {
+    "多": 103, "友": 104, "加上": 101, "加下": 102, "智": 106, "德": 105,
+    "但禱": 112, "但蘇": 113, "但龍": 114,
+    "Sir": 105, "PrAzar": 112, "AddEsth": 115,
+    "革": 201, "革後": 202, "伊格": 203, "坡": 210, "巴拿": 213, "十訓": 212, "帕皮": 216,
+    "1Clem": 201, "Ign": 203, "Pol": 210, "Barn": 213, "Did": 212, "Herm": 214,
+}
+
+
+def test_old_short_codes_resolve_inside_deutero_lookups():
+    from fhl_bible_mcp.utils.booknames import get_deutero_book_id
+    for name, bid in OLD_SHORT_CODES.items():
+        lo, hi = (101, 115) if bid < 200 else (201, 217)
+        assert get_deutero_book_id(name, lo, hi) == bid, name
+
+
+def test_old_short_codes_do_not_change_bible_lookup():
+    assert BookNameConverter.get_book_id("多") == 56   # 提多書
+    assert BookNameConverter.get_book_id("巴") != 56
+
+
+def test_endpoint_accepts_old_short_code():
+    import asyncio
+    from fhl_bible_mcp.api.endpoints import FHLAPIEndpoints
+
+    seen = {}
+
+    class Probe(FHLAPIEndpoints):
+        async def _make_request(self, endpoint, params=None, **kw):
+            seen.update(params or {})
+            return {"status": "success", "record_count": 0, "record": []}
+
+    asyncio.run(Probe(use_cache=False).get_apocrypha_verse(book="多", chapter=1, verse="1"))
+    assert str(seen.get("bid")) == "103"

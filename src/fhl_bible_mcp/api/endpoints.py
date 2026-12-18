@@ -807,16 +807,12 @@ class FHLAPIEndpoints(FHLAPIClient):
             >>>     verse = await client.get_apocrypha_verse("多", 1, "1")
             >>>     print(verse['record'][0]['bible_text'])
         """
-        from ..utils.booknames import BookNameConverter
-        
+        from ..utils.booknames import get_deutero_book_id
+
         # Convert book name to book ID for accurate querying
-        book_id = None
-        if book.isdigit():
-            book_id = int(book)
-        else:
-            book_id = BookNameConverter.get_book_id(book)
-        
-        if not book_id or book_id < 101 or book_id > 115:
+        book_id = get_deutero_book_id(book, 101, 115)
+
+        if not book_id:
             from ..utils.errors import BookNotFoundError
             raise BookNotFoundError(f"Invalid Apocrypha book: {book}")
         
@@ -948,16 +944,12 @@ class FHLAPIEndpoints(FHLAPIClient):
             >>>     verse = await client.get_apostolic_fathers_verse("革", 1, "1")
             >>>     print(verse['record'][0]['bible_text'])
         """
-        from ..utils.booknames import BookNameConverter
-        
+        from ..utils.booknames import get_deutero_book_id
+
         # Convert book name to book ID for accurate querying
-        book_id = None
-        if book.isdigit():
-            book_id = int(book)
-        else:
-            book_id = BookNameConverter.get_book_id(book)
-        
-        if not book_id or book_id < 201 or book_id > 217:
+        book_id = get_deutero_book_id(book, 201, 217)
+
+        if not book_id:
             from ..utils.errors import BookNotFoundError
             raise BookNotFoundError(f"Invalid Apostolic Fathers book: {book}")
         
