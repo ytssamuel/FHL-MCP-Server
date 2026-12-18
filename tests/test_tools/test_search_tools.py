@@ -228,10 +228,12 @@ async def test_search_bible_advanced_with_range():
         with patch('src.fhl_bible_mcp.tools.search.BookNameConverter') as mock_converter:
             mock_converter.get_book_id = MagicMock(side_effect=[1, 5])  # 創世記=1, 申命記=5
             
+            # limit=1 而回傳 1 筆 = 頁面已滿，工具會另外查總數（mock 回 5）
             result = await search_bible_advanced(
                 query="神",
                 range_start="創世記",
-                range_end="申命記"
+                range_end="申命記",
+                limit=1
             )
             
             assert result["total_count"] == 5

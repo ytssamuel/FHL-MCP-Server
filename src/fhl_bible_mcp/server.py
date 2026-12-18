@@ -181,11 +181,11 @@ class FHLBibleServer:
                 # Search Tools
                 Tool(
                     name="search_bible",
-                    description="在聖經中搜尋關鍵字或原文編號。支援關鍵字搜尋、希臘文編號搜尋、希伯來文編號搜尋。",
+                    description="在聖經中搜尋關鍵字或原文編號（Strong's）。回傳的 total_count 是符合的總節數，不受 limit 影響；returned_count 是這次回傳幾筆；has_more 為 true 時可用 offset 取下一頁。查無時回傳的 note 會說明可能原因。要限定單卷書或範圍請用 search_bible_advanced。",
                     inputSchema={
                         "type": "object",
                         "properties": {
-                            "query": {"type": "string", "description": "搜尋內容"},
+                            "query": {"type": "string", "description": "搜尋內容。關鍵字是子字串比對（例如「石榴」也會比對到「番石榴」）；中文版本用中文關鍵字，英文版本（kjv 等）用英文關鍵字。原文編號搜尋時填編號數字。"},
                             "search_type": {
                                 "type": "string",
                                 "enum": ["keyword", "greek_number", "hebrew_number"],
@@ -196,29 +196,30 @@ class FHLBibleServer:
                                 "enum": ["all", "ot", "nt"],
                                 "description": "搜尋範圍（all=全部, ot=舊約, nt=新約）"
                             },
-                            "version": {"type": "string", "description": "聖經版本代碼"},
+                            "version": {"type": "string", "description": "聖經版本代碼，預設 unv（和合本）。例：unv 和合本、rcuv 和合本2010、kjv、web。完整清單見 list_bible_versions。不要填中文名稱。"},
                             "limit": {"type": "integer", "description": "最多返回筆數"},
                             "offset": {"type": "integer", "description": "跳過筆數"},
-                            "use_simplified": {"type": "boolean", "description": "是否使用簡體中文"},
-                            "count_only": {"type": "boolean", "description": "是否只返回總數"}
+                            "use_simplified": {"type": "boolean", "description": "使用者用簡體中文提問時設為 true：以簡體比對關鍵字，並回傳簡體經文。查無結果時會自動改用另一種字體再查一次。"},
+                            "count_only": {"type": "boolean", "description": "只回傳總節數，不回傳完整結果；另附前 3 筆經文（sample_results）供引用。要列出或引用更多經文時不要用。"}
                         },
                         "required": ["query"]
                     }
                 ),
                 Tool(
                     name="search_bible_advanced",
-                    description="進階聖經搜尋，支援自訂書卷範圍。",
+                    description="限定書卷範圍的聖經搜尋，例如只查約翰一書（range_start=62, range_end=62）。total_count 是範圍內符合的總節數，不受 limit 影響；has_more 為 true 時可用 offset 取下一頁。其餘參數同 search_bible。",
                     inputSchema={
                         "type": "object",
                         "properties": {
-                            "query": {"type": "string", "description": "搜尋內容"},
+                            "query": {"type": "string", "description": "搜尋內容。關鍵字是子字串比對（例如「石榴」也會比對到「番石榴」）；中文版本用中文關鍵字，英文版本（kjv 等）用英文關鍵字。原文編號搜尋時填編號數字。"},
                             "search_type": {"type": "string", "enum": ["keyword", "greek_number", "hebrew_number"], "description": "搜尋類型：keyword(關鍵字)/greek_number(希臘文編號)/hebrew_number(希伯來文編號)"},
-                            "range_start": {"type": "integer", "description": "起始書卷編號 (1-66)"},
+                            "range_start": {"type": "integer", "description": "起始書卷編號 (1-66)，例：1 創世記、40 馬太福音、62 約翰一書"},
                             "range_end": {"type": "integer", "description": "結束書卷編號 (1-66)"},
-                            "version": {"type": "string", "description": "聖經版本代碼"},
+                            "version": {"type": "string", "description": "聖經版本代碼，預設 unv（和合本）。例：unv 和合本、rcuv 和合本2010、kjv、web。完整清單見 list_bible_versions。不要填中文名稱。"},
                             "limit": {"type": "integer", "description": "最多返回筆數"},
                             "offset": {"type": "integer", "description": "跳過筆數"},
-                            "use_simplified": {"type": "boolean", "description": "是否使用簡體中文"}
+                            "use_simplified": {"type": "boolean", "description": "使用者用簡體中文提問時設為 true：以簡體比對關鍵字，並回傳簡體經文。查無結果時會自動改用另一種字體再查一次。"},
+                            "count_only": {"type": "boolean", "description": "只回傳總節數，不回傳完整結果；另附前 3 筆經文（sample_results）供引用。要列出或引用更多經文時不要用。"}
                         },
                         "required": ["query"]
                     }
@@ -251,7 +252,7 @@ class FHLBibleServer:
                             },
                             "testament": {
                                 "type": "string",
-                                "enum": ["OT", "NT"],
+                                "enum": ["OT", "NT", "ot", "nt"],
                                 "description": "約別（OT=舊約, NT=新約）。當 number 包含 G/H 前綴時可省略。"
                             },
                             "use_simplified": {"type": "boolean", "description": "是否使用簡體中文"}
@@ -271,7 +272,7 @@ class FHLBibleServer:
                             },
                             "testament": {
                                 "type": "string",
-                                "enum": ["OT", "NT"],
+                                "enum": ["OT", "NT", "ot", "nt"],
                                 "description": "約別（OT=舊約, NT=新約）。當 number 包含 G/H 前綴時可省略。"
                             },
                             "limit": {"type": "integer", "description": "最多返回筆數"},
@@ -284,7 +285,7 @@ class FHLBibleServer:
                 # Commentary Tools
                 Tool(
                     name="get_commentary",
-                    description="取得經文註釋。",
+                    description="取得某一節經文的註釋書解釋（例如信望愛站的註釋，或牧師講道）。使用者問「某節經文的註釋、解經怎麼說」時用這個工具；search_fhl_articles 搜的是站上文章，不是註釋。",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -299,7 +300,7 @@ class FHLBibleServer:
                 ),
                 Tool(
                     name="list_commentaries",
-                    description="列出所有可用的註釋書。",
+                    description="列出所有可用的註釋來源（id 與名稱），包含註釋書與逐節講道集。回傳的 id 可作為 get_commentary、search_commentary 的 commentary_id。",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -309,7 +310,7 @@ class FHLBibleServer:
                 ),
                 Tool(
                     name="search_commentary",
-                    description="在註釋書中搜尋關鍵字。",
+                    description="在註釋書內容中搜尋關鍵字。要看某一節的註釋，請直接用 get_commentary。",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -358,7 +359,7 @@ class FHLBibleServer:
                         "properties": {
                             "testament": {
                                 "type": "string",
-                                "enum": ["OT", "NT"],
+                                "enum": ["OT", "NT", "ot", "nt"],
                                 "description": "約別篩選（OT=舊約, NT=新約，不指定則返回全部）"
                             }
                         }
@@ -382,7 +383,7 @@ class FHLBibleServer:
                         "type": "object",
                         "properties": {
                             "has_strongs": {"type": "boolean", "description": "是否包含 Strong's Number"},
-                            "testament": {"type": "string", "enum": ["OT", "NT", "both"]},
+                            "testament": {"type": "string", "enum": ["OT", "NT", "both", "ot", "nt"]},
                             "use_simplified": {"type": "boolean", "description": "是否使用簡體中文"}
                         }
                     }

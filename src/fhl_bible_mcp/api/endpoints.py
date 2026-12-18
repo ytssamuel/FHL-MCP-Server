@@ -320,6 +320,7 @@ class FHLAPIEndpoints(FHLAPIClient):
         range_end: int | None = None,
         count_only: bool = False,
         index_only: bool = False,
+        use_simplified: bool = False,
     ) -> dict[str, Any]:
         """
         Search for keywords or Strong's numbers in the Bible.
@@ -337,6 +338,9 @@ class FHLAPIEndpoints(FHLAPIClient):
             range_end: Ending book number (1-66) if scope="range"
             count_only: Return only the count
             index_only: Return only book index without content
+            use_simplified: Send gb=1. se.php then matches a Simplified-Chinese
+                query and returns Simplified text; with gb=0 only Traditional
+                queries match.
         
         Returns:
             Dictionary with:
@@ -356,6 +360,8 @@ class FHLAPIEndpoints(FHLAPIClient):
             "keyword": "0",
             "greek_number": "1",
             "hebrew_number": "2",
+            "greek": "1",
+            "hebrew": "2",
         }
         
         if search_type not in search_type_map:
@@ -381,6 +387,7 @@ class FHLAPIEndpoints(FHLAPIClient):
             "offset": offset,
             "count_only": 1 if count_only else 0,
             "index_only": 1 if index_only else 0,
+            "gb": 1 if use_simplified else 0,
         }
         
         if limit is not None:
@@ -800,16 +807,12 @@ class FHLAPIEndpoints(FHLAPIClient):
             >>>     verse = await client.get_apocrypha_verse("多", 1, "1")
             >>>     print(verse['record'][0]['bible_text'])
         """
-        from ..utils.booknames import BookNameConverter
-        
+        from ..utils.booknames import get_deutero_book_id
+
         # Convert book name to book ID for accurate querying
-        book_id = None
-        if book.isdigit():
-            book_id = int(book)
-        else:
-            book_id = BookNameConverter.get_book_id(book)
-        
-        if not book_id or book_id < 101 or book_id > 115:
+        book_id = get_deutero_book_id(book, 101, 115)
+
+        if not book_id:
             from ..utils.errors import BookNotFoundError
             raise BookNotFoundError(f"Invalid Apocrypha book: {book}")
         
@@ -838,6 +841,7 @@ class FHLAPIEndpoints(FHLAPIClient):
         query: str,
         limit: int | None = None,
         offset: int = 0,
+        count_only: bool = False,
     ) -> dict[str, Any]:
         """
         Search for keywords in Apocrypha (次經).
@@ -870,6 +874,7 @@ class FHLAPIEndpoints(FHLAPIClient):
         params: dict[str, Any] = {
             "q": query,
             "offset": offset,
+            "count_only": 1 if count_only else 0,
         }
         
         if limit is not None:
@@ -939,16 +944,12 @@ class FHLAPIEndpoints(FHLAPIClient):
             >>>     verse = await client.get_apostolic_fathers_verse("革", 1, "1")
             >>>     print(verse['record'][0]['bible_text'])
         """
-        from ..utils.booknames import BookNameConverter
-        
+        from ..utils.booknames import get_deutero_book_id
+
         # Convert book name to book ID for accurate querying
-        book_id = None
-        if book.isdigit():
-            book_id = int(book)
-        else:
-            book_id = BookNameConverter.get_book_id(book)
-        
-        if not book_id or book_id < 201 or book_id > 217:
+        book_id = get_deutero_book_id(book, 201, 217)
+
+        if not book_id:
             from ..utils.errors import BookNotFoundError
             raise BookNotFoundError(f"Invalid Apostolic Fathers book: {book}")
         
@@ -977,6 +978,7 @@ class FHLAPIEndpoints(FHLAPIClient):
         query: str,
         limit: int | None = None,
         offset: int = 0,
+        count_only: bool = False,
     ) -> dict[str, Any]:
         """
         Search for keywords in Apostolic Fathers (使徒教父).
@@ -1009,6 +1011,7 @@ class FHLAPIEndpoints(FHLAPIClient):
         params: dict[str, Any] = {
             "q": query,
             "offset": offset,
+            "count_only": 1 if count_only else 0,
         }
         
         if limit is not None:
